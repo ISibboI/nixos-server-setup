@@ -17,10 +17,15 @@
       // job's; automation jobs have no cache setting of their own.
       "params": { "cacheRetention": "long" },
       "skills": [],
-      "skipBootstrap": true,
-      "contextInjection": "never"
+      // Workspace files (AGENTS.md, SOUL.md, ...) are ours, copied into
+      // /var/lib/openclaw/workspace by hand and edited by the agent; don't
+      // seed OpenClaw's defaults. They are injected into every session.
+      "skipBootstrap": true
     }
   },
+  // The owner may run owner-only commands and gets operator permissions in
+  // its Matrix turns.
+  "commands": { "ownerAllowFrom": ["matrix:${OPENCLAW_OWNER_MXID}"] },
   "tools": {
     // Start from the minimal profile and add tool groups explicitly, so no
     // optional plugin tools come along. Deliberately not enabled: UI
@@ -65,9 +70,10 @@
   // letting one session grow forever.
   "session": { "reset": { "mode": "daily", "atHour": 4 } },
   "browser": { "enabled": false },
-  // Scheduler on for automations and the heartbeat job. Triggers (condition
-  // scripts, script payloads, stream commands) run unattended code; keep off.
-  "cron": { "enabled": true, "triggers": { "enabled": false } },
+  // Scheduler on for automations. Triggers allow script payloads, condition
+  // scripts and stream schedules: periodic jobs run as programs and wake the
+  // model only when needed, which saves tokens.
+  "cron": { "enabled": true, "triggers": { "enabled": true } },
   "plugins": {
     // Bundled Knowledge plugin as memory; the slot alone enables it. No
     // scribes and no recallGate (off when absent).
