@@ -31,9 +31,16 @@
   "cron": { "enabled": false, "triggers": { "enabled": false } },
   "plugins": {
     "slots": { "memory": "none" },
+    // Installed once into /var/lib/openclaw/extensions with
+    // `openclaw plugins install @openclaw/matrix` and `@openclaw/searxng-plugin`
+    // (config is read-only, so the install can't enable them itself).
     "entries": {
+      "matrix": { "enabled": true },
       // SearXNG runs natively on the host, listening on the apps bridge.
-      "searxng": { "config": { "webSearch": { "baseUrl": "http://host.docker.internal:8890" } } }
+      "searxng": {
+        "enabled": true,
+        "config": { "webSearch": { "baseUrl": "http://host.docker.internal:8890" } }
+      }
     }
   },
   "channels": {
