@@ -24,8 +24,8 @@
   "tools": {
     // Start from the minimal profile and add tool groups explicitly, so no
     // optional plugin tools come along. Deliberately not enabled: UI
-    // (group:ui), devices (group:nodes), self-management and automation
-    // (group:automation: cron, gateway, plugins, openclaw) and skill tools.
+    // (group:ui), devices (group:nodes) and self-management (gateway,
+    // plugins, openclaw from group:automation).
     "profile": "minimal",
     "alsoAllow": [
       "group:fs",
@@ -42,6 +42,10 @@
       "ask_user",
       // Let the agent create and manage its own scheduled automations.
       "automations",
+      // Skill Workshop learning: learned skills bypass agents.defaults.skills,
+      // so the agent can learn while no bundled/plugin skills are visible.
+      "skill_workshop",
+      "skill_library",
       // Memory is the Knowledge plugin, core tools only: save claims, resolve
       // a page by name, keyword search, read one record. The other knowledge_*
       // tools and memory-core's group:memory stay off.
