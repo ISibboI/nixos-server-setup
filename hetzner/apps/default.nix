@@ -63,6 +63,10 @@ in {
     inherit port;
     # Only reachable from the apps network (and the host itself via the socket).
     bind = network.gateway;
+    # Protected mode rejects all non-loopback clients when there is no
+    # password. Access is already limited by the bind address and the
+    # firewall (open on br-apps only), so no password is needed.
+    settings.protected-mode = "no";
   }) redisPorts;
 
   systemd.services = lib.mkMerge [
