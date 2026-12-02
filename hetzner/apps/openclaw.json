@@ -11,6 +11,11 @@
   "agents": {
     "defaults": {
       "model": { "primary": "openrouter/anthropic/claude-haiku-5.5" },
+      // 1-hour prompt cache (OpenRouter's Anthropic route sends ttl "1h"):
+      // chats and the 30-min heartbeat often come more than 5 minutes apart.
+      "models": {
+        "openrouter/anthropic/claude-haiku-5.5": { "params": { "cacheRetention": "long" } }
+      },
       "skills": [],
       "skipBootstrap": true,
       "contextInjection": "never"
@@ -35,6 +40,8 @@
       "update_goal",
       "progress_card",
       "ask_user",
+      // Let the agent create and manage its own scheduled automations.
+      "automations",
       // Memory is the Knowledge plugin, core tools only: save claims, resolve
       // a page by name, keyword search, read one record. The other knowledge_*
       // tools and memory-core's group:memory stay off.
@@ -54,7 +61,9 @@
   // letting one session grow forever.
   "session": { "reset": { "mode": "daily", "atHour": 4 } },
   "browser": { "enabled": false },
-  "cron": { "enabled": false, "triggers": { "enabled": false } },
+  // Scheduler on for automations and the heartbeat job. Triggers (condition
+  // scripts, script payloads, stream commands) run unattended code; keep off.
+  "cron": { "enabled": true, "triggers": { "enabled": false } },
   "plugins": {
     // Bundled Knowledge plugin as memory; the slot alone enables it. No
     // scribes and no recallGate (off when absent).
