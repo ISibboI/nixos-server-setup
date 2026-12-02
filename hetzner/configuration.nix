@@ -545,10 +545,27 @@ in {
     enable = true;
   };
 
+  # Jellyfin has no module option for its listen address; it lives in
+  # network.xml in its state directory. Enforce it on every start so nginx
+  # is the only way in: listen on loopback only and disable LAN discovery
+  # (UDP 7359).
+  systemd.services.jellyfin.preStart = lib.mkAfter ''
+    networkXml=${config.services.jellyfin.configDir}/network.xml
+    if [ -f "$networkXml" ]; then
+      ${pkgs.xmlstarlet}/bin/xmlstarlet ed -L \
+        -u /NetworkConfiguration/AutoDiscovery -v false \
+        -d /NetworkConfiguration/LocalNetworkAddresses/string \
+        -s /NetworkConfiguration/LocalNetworkAddresses -t elem -n string -v 127.0.0.1 \
+        "$networkXml"
+    fi
+  '';
+
   # Actual budget
   services.actual = {
     enable = true;
     settings.port = 5006;
+    # Only nginx needs to reach it.
+    settings.hostname = "127.0.0.1";
   };
 
   # Audiobookshelf
