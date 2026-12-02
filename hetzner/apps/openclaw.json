@@ -17,14 +17,31 @@
     }
   },
   "tools": {
+    // Start from the minimal profile and add tool groups explicitly, so no
+    // optional plugin tools come along. Deliberately not enabled: UI
+    // (group:ui), devices (group:nodes), self-management and automation
+    // (group:automation: cron, gateway, plugins, openclaw) and skill tools.
     "profile": "minimal",
-    // On top of the minimal profile: web search via our SearXNG.
-    "alsoAllow": ["web_search"],
-    // The gateway tool lets the agent reconfigure and restart OpenClaw.
-    "deny": ["gateway"],
+    "alsoAllow": [
+      "group:fs",
+      "group:runtime",
+      "group:web",
+      "group:sessions",
+      "group:memory",
+      "group:messaging",
+      "group:media",
+      "agents_list",
+      "get_goal",
+      "create_goal",
+      "update_goal",
+      "progress_card",
+      "ask_user"
+    ],
+    // minimal includes gateway maintenance actions; deny self-management.
+    "deny": ["gateway", "plugins", "openclaw"],
     "web": {
       "search": { "enabled": true, "provider": "searxng" },
-      "fetch": { "enabled": false }
+      "fetch": { "enabled": true }
     }
   },
   "browser": { "enabled": false },
