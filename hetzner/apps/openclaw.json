@@ -27,7 +27,6 @@
       "group:runtime",
       "group:web",
       "group:sessions",
-      "group:memory",
       "group:messaging",
       "group:media",
       "agents_list",
@@ -35,7 +34,14 @@
       "create_goal",
       "update_goal",
       "progress_card",
-      "ask_user"
+      "ask_user",
+      // Memory is the Knowledge plugin, core tools only: save claims, resolve
+      // a page by name, keyword search, read one record. The other knowledge_*
+      // tools and memory-core's group:memory stay off.
+      "knowledge_remember",
+      "knowledge_lookup",
+      "knowledge_grep",
+      "knowledge_record"
     ],
     // minimal includes gateway maintenance actions; deny self-management.
     "deny": ["gateway", "plugins", "openclaw"],
@@ -44,10 +50,15 @@
       "fetch": { "enabled": true }
     }
   },
+  // Start a fresh session every night at 04:00 (container TZ) instead of
+  // letting one session grow forever.
+  "session": { "reset": { "mode": "daily", "atHour": 4 } },
   "browser": { "enabled": false },
   "cron": { "enabled": false, "triggers": { "enabled": false } },
   "plugins": {
-    "slots": { "memory": "none" },
+    // Bundled Knowledge plugin as memory; the slot alone enables it. No
+    // scribes and no recallGate (off when absent).
+    "slots": { "memory": "knowledge" },
     // Installed once into /var/lib/openclaw/extensions with
     // `openclaw plugins install @openclaw/matrix` and `@openclaw/searxng-plugin`
     // (config is read-only, so the install can't enable them itself).
