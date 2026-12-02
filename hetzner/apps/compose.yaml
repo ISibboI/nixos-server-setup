@@ -28,6 +28,9 @@ services:
       TZ: Europe/Helsinki
       ENDURAIN_HOST: ${ENDURAIN_HOST:?set by docker-apps.service}
       BEHIND_PROXY: "true"
+      # nginx connects via the published port, so requests arrive from the
+      # apps network gateway.
+      TRUSTED_PROXIES: 172.30.0.1
       DB_HOST: host.docker.internal
       DB_PORT: "5432"
       DB_USER: endurain
