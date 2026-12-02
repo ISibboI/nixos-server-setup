@@ -10,4 +10,6 @@
 /*.iso
 /navidrome.env
 /endurain.env
+/openclaw.env
+/openclaw-matrix.env
 /nextcloud-postgres-pass.txt
