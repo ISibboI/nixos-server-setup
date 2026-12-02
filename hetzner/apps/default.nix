@@ -1,0 +1,158 @@
+# Container apps (Endurain, Reitti) run from ./compose.yaml, plus the
+# host-side databases they use. PostgreSQL itself is configured in
+# ../configuration.nix; this module only adds the databases, roles and
+# network access the containers need.
+{ config, pkgs, lib, ... }:
+
+let
+  composeFile = ./compose.yaml;
+  docker = "${config.virtualisation.docker.package}/bin/docker";
+  dockerCompose = "${pkgs.docker-compose}/bin/docker-compose -f ${composeFile}";
+  psql = "${config.services.postgresql.package}/bin/psql";
+
+  # The "apps" Docker network. Its gateway is the host address containers
+  # use to reach PostgreSQL and Redis (host.docker.internal in compose.yaml).
+  network = {
+    name = "apps";
+    bridge = "br-apps";
+    subnet = "172.30.0.0/24";
+    gateway = "172.30.0.1";
+  };
+
+  redisPorts = {
+    endurain = 6380;
+    reitti = 6381;
+  };
+
+  # Database roles and the env file variable each app reads its password from.
+  # Role and database have the same name, so ensureDBOwnership works.
+  dbRoles = {
+    endurain = "DB_PASSWORD";
+    reitti = "POSTGIS_PASSWORD";
+  };
+  dbNames = builtins.attrNames dbRoles;
+
+  setPassword = role: envVar: ''
+    if [ ! -s ${role}-db-password ]; then
+      ${pkgs.openssl}/bin/openssl rand -hex 32 > ${role}-db-password
+    fi
+    password="$(cat ${role}-db-password)"
+    printf '%s=%s\n' ${envVar} "$password" > ${role}-db.env
+    # Via stdin, so the password does not show up in the process list.
+    echo "ALTER ROLE \"${role}\" WITH PASSWORD '$password';" | ${psql} -v ON_ERROR_STOP=1
+  '';
+in {
+  services.postgresql = {
+    # Listen on all addresses so PostgreSQL does not depend on the Docker
+    # bridge existing. Access is limited by the firewall (5432 is only open on
+    # br-apps) and by pg_hba below.
+    enableTCPIP = true;
+    extensions = ps: [ ps.postgis ];
+    ensureDatabases = dbNames;
+    ensureUsers = map (name: {
+      inherit name;
+      ensureDBOwnership = true;
+    }) dbNames;
+    authentication = lib.concatMapStrings (name: ''
+      host ${name} ${name} ${network.subnet} scram-sha-256
+    '') dbNames;
+  };
+
+  services.redis.servers = lib.mapAttrs (name: port: {
+    enable = true;
+    inherit port;
+    # Only reachable from the apps network (and the host itself via the socket).
+    bind = network.gateway;
+  }) redisPorts;
+
+  systemd.services = lib.mkMerge [
+    {
+      docker-apps-network = {
+        description = "Docker network for container apps";
+        after = [ "docker.service" ];
+        requires = [ "docker.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = ''
+          ${docker} network inspect ${network.name} >/dev/null 2>&1 || \
+            ${docker} network create --driver bridge \
+              --subnet ${network.subnet} --gateway ${network.gateway} \
+              -o com.docker.network.bridge.name=${network.bridge} \
+              ${network.name}
+        '';
+      };
+
+      # Passwords are generated once and kept in /var/lib/apps-secrets;
+      # containers get them through the *-db.env files there.
+      apps-db-setup = {
+        description = "Database passwords and extensions for container apps";
+        after = [ "postgresql-setup.service" ];
+        requires = [ "postgresql-setup.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          User = "postgres";
+          StateDirectory = "apps-secrets";
+          StateDirectoryMode = "0700";
+          UMask = "0077";
+        };
+        script = ''
+          set -euo pipefail
+          cd /var/lib/apps-secrets
+          ${lib.concatStrings (lib.mapAttrsToList setPassword dbRoles)}
+          ${psql} -v ON_ERROR_STOP=1 -d reitti -c 'CREATE EXTENSION IF NOT EXISTS postgis;'
+        '';
+      };
+
+      docker-apps = {
+        description = "Container apps (compose project \"apps\")";
+        wantedBy = [ "multi-user.target" ];
+        after = [
+          "docker.service"
+          "docker-apps-network.service"
+          "apps-db-setup.service"
+          "postgresql.service"
+        ] ++ map (name: "redis-${name}.service") (builtins.attrNames redisPorts);
+        requires = [
+          "docker.service"
+          "docker-apps-network.service"
+          "apps-db-setup.service"
+        ];
+        environment.ENDURAIN_HOST = "https://endurain.${config.networking.domain}";
+        # A changed compose file is applied with `up -d`, which only recreates
+        # the containers whose definition changed.
+        reloadTriggers = [ composeFile ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          # Image pulls can take a while.
+          TimeoutStartSec = "15min";
+          ExecStart = "${dockerCompose} up -d --remove-orphans";
+          ExecReload = "${dockerCompose} up -d --remove-orphans";
+          ExecStop = "${dockerCompose} down";
+        };
+      };
+    }
+
+    # Redis binds to the bridge address, so the network must exist first.
+    (lib.mapAttrs' (name: _: lib.nameValuePair "redis-${name}" {
+      after = [ "docker-apps-network.service" ];
+      requires = [ "docker-apps-network.service" ];
+    }) redisPorts)
+  ];
+
+  networking.firewall.interfaces.${network.bridge}.allowedTCPPorts =
+    [ config.services.postgresql.settings.port ] ++ builtins.attrValues redisPorts;
+
+  systemd.tmpfiles.rules = [
+    # Endurain runs as UID 1000 inside its container.
+    "d /var/lib/endurain 0750 1000 1000 -"
+    "d /var/lib/endurain/data 0750 1000 1000 -"
+    "d /var/lib/endurain/logs 0750 1000 1000 -"
+    "d /var/lib/reitti 0750 root root -"
+    "d /var/lib/reitti/data 0750 root root -"
+    "d /var/cache/reitti-tile-cache 0750 root root -"
+  ];
+}

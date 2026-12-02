@@ -20,6 +20,8 @@ in {
       ./backup.nix
       # Regular jobs.
       ./regular-jobs.nix
+      # Container apps (Endurain, Reitti) and their databases.
+      ./apps
       # Mailserver.
       (builtins.fetchTarball {
         # Pick a release version you are interested in and set its hash, e.g.
@@ -554,6 +556,46 @@ in {
     enable = true;
     port = 5007;
     dataDir = "audiobookshelf";
+  };
+
+  # SearXNG, the search backend for OpenClaw. Only reachable from the host.
+  # When OpenClaw's container needs it, bind it to the gateway of
+  # OpenClaw's Docker network as well and open the port on that bridge only.
+  services.searx = {
+    enable = true;
+    # Generated on first start by searx-secret.service, so nothing to manage.
+    environmentFile = "/var/lib/searx-secret/env";
+    settings = {
+      use_default_settings = true;
+      server = {
+        bind_address = "127.0.0.1";
+        port = 8890;
+        secret_key = "$SEARX_SECRET_KEY";
+        # The limiter blocks bot-like traffic, which is what OpenClaw is.
+        limiter = false;
+        image_proxy = false;
+      };
+      # OpenClaw uses the JSON API, which is disabled by default.
+      search.formats = [ "html" "json" ];
+    };
+  };
+
+  systemd.services.searx-secret = {
+    description = "Generate the SearXNG secret key";
+    before = [ "searx-init.service" ];
+    requiredBy = [ "searx-init.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      StateDirectory = "searx-secret";
+      StateDirectoryMode = "0700";
+      UMask = "0077";
+    };
+    script = ''
+      if [ ! -s /var/lib/searx-secret/env ]; then
+        echo "SEARX_SECRET_KEY=$(${pkgs.openssl}/bin/openssl rand -hex 32)" > /var/lib/searx-secret/env
+      fi
+    '';
   };
 
   # Cron

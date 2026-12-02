@@ -9,4 +9,5 @@
 /iso.nix
 /*.iso
 /navidrome.env
+/endurain.env
 /nextcloud-postgres-pass.txt
