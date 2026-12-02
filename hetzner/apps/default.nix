@@ -11,7 +11,10 @@ let
   # does not change the unit (which would restart all containers) but
   # triggers a reload instead.
   composePath = "/etc/apps/compose.yaml";
-  dockerCompose = "${pkgs.docker-compose}/bin/docker-compose -f ${composePath} --env-file /etc/apps/compose.env";
+  # Via the docker CLI rather than the standalone docker-compose, which does
+  # not find the buildx plugin and falls back to the classic builder (no
+  # dockerfile_inline).
+  dockerCompose = "${docker} compose -f ${composePath} --env-file /etc/apps/compose.env";
 
   # Values compose.yaml interpolates. Same /etc trick as the compose file, so a
   # change only recreates the affected containers.
