@@ -203,5 +203,10 @@ in {
     "d /var/cache/reitti-tile-cache 0750 101 101 -"
     # OpenClaw runs as UID 1000 (node) inside its container.
     "d /var/lib/openclaw 0700 1000 1000 -"
+    "d /var/lib/openclaw/workspace 0700 1000 1000 -"
+    # Filebrowser for that workspace, same UID.
+    "d /var/lib/filebrowser-openclaw 0700 1000 1000 -"
+    "d /var/lib/filebrowser-openclaw/database 0700 1000 1000 -"
+    "d /var/lib/filebrowser-openclaw/config 0700 1000 1000 -"
   ];
 }
