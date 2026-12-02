@@ -7,7 +7,11 @@
 let
   composeFile = ./compose.yaml;
   docker = "${config.virtualisation.docker.package}/bin/docker";
-  dockerCompose = "${pkgs.docker-compose}/bin/docker-compose -f ${composeFile}";
+  # Referenced via /etc rather than its store path, so a changed compose file
+  # does not change the unit (which would restart all containers) but
+  # triggers a reload instead.
+  composePath = "/etc/apps/compose.yaml";
+  dockerCompose = "${pkgs.docker-compose}/bin/docker-compose -f ${composePath}";
   psql = "${config.services.postgresql.package}/bin/psql";
 
   # The "apps" Docker network. Its gateway is the host address containers
@@ -146,6 +150,8 @@ in {
       requires = [ "docker-apps-network.service" ];
     }) redisPorts)
   ];
+
+  environment.etc."apps/compose.yaml".source = composeFile;
 
   networking.firewall.interfaces.${network.bridge}.allowedTCPPorts =
     [ config.services.postgresql.settings.port ] ++ builtins.attrValues redisPorts;
