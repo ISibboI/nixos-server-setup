@@ -153,6 +153,7 @@ in {
     "d /var/lib/endurain/logs 0750 1000 1000 -"
     "d /var/lib/reitti 0750 root root -"
     "d /var/lib/reitti/data 0750 root root -"
-    "d /var/cache/reitti-tile-cache 0750 root root -"
+    # nginx in the tile-cache image runs as UID 101.
+    "d /var/cache/reitti-tile-cache 0750 101 101 -"
   ];
 }
