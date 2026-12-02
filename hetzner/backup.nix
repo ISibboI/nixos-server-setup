@@ -65,8 +65,28 @@
 
       readonly DATE="''$(${pkgs.coreutils}/bin/date '+%Y-%m-%d')"
       readonly BACKUP_DIR="/backup/daily/$DATE"
+      # Built here and moved into /backup/daily only once complete, so a
+      # failed or repeated run never leaves a half-done daily backup behind.
+      readonly WORK_DIR="/backup/incomplete/$DATE"
 
-      ${pkgs.coreutils}/bin/mkdir -p "$BACKUP_DIR"
+      # Unchanged files are hard-linked against the newest previous backup,
+      # never against the live files: a hard link to a live file is not a
+      # copy, since in-place edits of the live file would change the backup.
+      # Only backups marked .independent qualify. Backups made before this
+      # rule (until 2026-12) are themselves hard links to the live files, so
+      # the first run after it copies everything in full.
+      PREV_DIR=""
+      for NAME in $(${pkgs.coreutils}/bin/ls -r /backup/daily 2>/dev/null); do
+        if [ "$NAME" != "$DATE" ] && [ -e "/backup/daily/$NAME/.independent" ]; then
+          PREV_DIR="/backup/daily/$NAME"
+          break
+        fi
+      done
+      ${pkgs.coreutils}/bin/echo "Hard-linking unchanged files against: ''${PREV_DIR:-nothing, full copy}"
+
+      # Leftovers of failed earlier runs.
+      ${pkgs.coreutils}/bin/rm -rf /backup/incomplete
+      ${pkgs.coreutils}/bin/mkdir -p "$WORK_DIR"
 
       # Rsync
       for SOURCE_CONFIG in "''${SOURCE_CONFIGS[@]}"; do
@@ -75,8 +95,13 @@
         TARGET_DIR=$(echo "''${SOURCE_TARGET[1]}" | ${pkgs.findutils}/bin/xargs)
         ${pkgs.coreutils}/bin/echo "Backing up $SOURCE_DIR to $TARGET_DIR"
 
+        LINK_ARGS=()
+        if [ -n "$PREV_DIR" ] && [ -d "$PREV_DIR/$TARGET_DIR" ]; then
+          LINK_ARGS=(--link-dest "$PREV_DIR/$TARGET_DIR/")
+        fi
+
         set +e
-        ${pkgs.rsync}/bin/rsync -av --exclude "_nobackup" --delete --link-dest "''${SOURCE_DIR}/" "''${SOURCE_DIR}/" "''${BACKUP_DIR}/''${TARGET_DIR}"
+        ${pkgs.rsync}/bin/rsync -a --exclude "_nobackup" --delete "''${LINK_ARGS[@]}" "''${SOURCE_DIR}/" "''${WORK_DIR}/''${TARGET_DIR}"
         RET=$?
         set -e
 
@@ -88,6 +113,10 @@
           exit $RET
         fi
       done
+
+      ${pkgs.coreutils}/bin/touch "$WORK_DIR/.independent"
+      ${pkgs.coreutils}/bin/rm -rf "$BACKUP_DIR"
+      ${pkgs.coreutils}/bin/mv "$WORK_DIR" "$BACKUP_DIR"
 
       # Prepare postgres folder
       ${pkgs.coreutils}/bin/mkdir -p "''${BACKUP_DIR}/postgres"
