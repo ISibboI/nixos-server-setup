@@ -73,8 +73,11 @@
       # never against the live files: a hard link to a live file is not a
       # copy, since in-place edits of the live file would change the backup.
       # Only backups marked .independent qualify. Backups made before this
-      # rule (until 2026-12) are themselves hard links to the live files, so
-      # the first run after it copies everything in full.
+      # rule (until 2026-12) are themselves hard links to the live files.
+      # Without a qualifying previous backup, a directory is seeded with
+      # reflink copies of the live files instead (same btrfs filesystem): they
+      # share disk blocks with the live files, but btrfs copies on write, so
+      # in-place edits of a live file do not change the backup.
       PREV_DIR=""
       for NAME in $(${pkgs.coreutils}/bin/ls -r /backup/daily 2>/dev/null); do
         if [ "$NAME" != "$DATE" ] && [ -e "/backup/daily/$NAME/.independent" ]; then
@@ -82,7 +85,7 @@
           break
         fi
       done
-      ${pkgs.coreutils}/bin/echo "Hard-linking unchanged files against: ''${PREV_DIR:-nothing, full copy}"
+      ${pkgs.coreutils}/bin/echo "Hard-linking unchanged files against: ''${PREV_DIR:-nothing, seeding with reflink copies}"
 
       # Leftovers of failed earlier runs.
       ${pkgs.coreutils}/bin/rm -rf /backup/incomplete
@@ -98,10 +101,14 @@
         LINK_ARGS=()
         if [ -n "$PREV_DIR" ] && [ -d "$PREV_DIR/$TARGET_DIR" ]; then
           LINK_ARGS=(--link-dest "$PREV_DIR/$TARGET_DIR/")
+        else
+          ${pkgs.coreutils}/bin/echo "Seeding $TARGET_DIR with reflink copies"
+          # Files may change or vanish meanwhile; rsync below fixes that up.
+          ${pkgs.coreutils}/bin/cp -a --reflink=always "''${SOURCE_DIR}/." "''${WORK_DIR}/''${TARGET_DIR}/" || true
         fi
 
         set +e
-        ${pkgs.rsync}/bin/rsync -a --exclude "_nobackup" --delete "''${LINK_ARGS[@]}" "''${SOURCE_DIR}/" "''${WORK_DIR}/''${TARGET_DIR}"
+        ${pkgs.rsync}/bin/rsync -a --exclude "_nobackup" --delete --delete-excluded "''${LINK_ARGS[@]}" "''${SOURCE_DIR}/" "''${WORK_DIR}/''${TARGET_DIR}"
         RET=$?
         set -e
 
