@@ -8,6 +8,7 @@
 # is created by docker-apps-network.service, not by compose.
 #
 # Images are pinned to a version tag plus digest. To update, bump both.
+# openclaw is built locally on top of its pinned image, see there.
 #
 # Secrets are never in this file:
 #   /etc/nixos/endurain.env               SECRET_KEY, FERNET_KEY (hand-managed, gitignored)
@@ -88,7 +89,31 @@ services:
       - apps
 
   openclaw:
-    image: ghcr.io/openclaw/openclaw:2026.12.1@sha256:0085050fc72d6c4388e1369d189e849a2bce66390134cdd7ddf5568ddda27541
+    # Official image plus a Rust toolchain, so the agent can build its
+    # periodic automations as Rust programs. Built locally by docker-apps
+    # (`up --build`; unchanged builds come from the layer cache).
+    # Rust is pinned via the official rust image (tag plus digest) the
+    # toolchain is copied from; it must be the same Debian release as the
+    # OpenClaw image. To bump, change both. The toolchain is read-only in
+    # /usr/local; CARGO_HOME (registry cache, `cargo install` binaries) is in
+    # the state volume, so downloaded crates survive container recreation.
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS rust
+        FROM ghcr.io/openclaw/openclaw:2026.12.1@sha256:0085050fc72d6c4388e1369d189e849a2bce66390134cdd7ddf5568ddda27541
+        USER root
+        # Linker, libc headers and pkg-config/OpenSSL for common crates.
+        RUN apt-get update \
+         && apt-get install -y --no-install-recommends gcc libc6-dev pkg-config libssl-dev \
+         && rm -rf /var/lib/apt/lists/*
+        COPY --from=rust /usr/local/rustup /usr/local/rustup
+        COPY --from=rust /usr/local/cargo/bin /usr/local/cargo/bin
+        ENV RUSTUP_HOME=/usr/local/rustup \
+            CARGO_HOME=/home/node/.openclaw/cargo \
+            PATH=/home/node/.openclaw/cargo/bin:/usr/local/cargo/bin:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+        USER node
+    image: openclaw-rust:local
     container_name: openclaw
     restart: unless-stopped
     init: true

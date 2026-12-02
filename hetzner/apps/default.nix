@@ -161,15 +161,16 @@ in {
           "openclaw-secrets.service"
         ];
         # A changed compose file is applied with `up -d`, which only recreates
-        # the containers whose definition changed.
+        # the containers whose definition changed. --build rebuilds locally
+        # built images (openclaw) when their Dockerfile changed.
         reloadTriggers = [ composeFile composeEnv ];
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
-          # Image pulls can take a while.
+          # Image pulls and builds can take a while.
           TimeoutStartSec = "15min";
-          ExecStart = "${dockerCompose} up -d --remove-orphans";
-          ExecReload = "${dockerCompose} up -d --remove-orphans";
+          ExecStart = "${dockerCompose} up -d --build --remove-orphans";
+          ExecReload = "${dockerCompose} up -d --build --remove-orphans";
           ExecStop = "${dockerCompose} down";
         };
       };
