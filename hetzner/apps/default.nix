@@ -47,10 +47,11 @@ let
   '';
 in {
   services.postgresql = {
-    # Listen on all addresses so PostgreSQL does not depend on the Docker
-    # bridge existing. Access is limited by the firewall (5432 is only open on
-    # br-apps) and by pg_hba below.
-    enableTCPIP = true;
+    # Listen on localhost and the apps bridge only. The bridge address may
+    # not exist yet when PostgreSQL starts (Docker creates it), which
+    # ip_nonlocal_bind below allows. Access is further limited by the
+    # firewall (5432 is only open on br-apps) and by pg_hba below.
+    settings.listen_addresses = lib.mkForce "localhost,${network.gateway}";
     extensions = ps: [ ps.postgis ];
     ensureDatabases = dbNames;
     ensureUsers = map (name: {
@@ -152,6 +153,9 @@ in {
   ];
 
   environment.etc."apps/compose.yaml".source = composeFile;
+
+  # Lets PostgreSQL bind the bridge address before Docker has created it.
+  boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
 
   networking.firewall.interfaces.${network.bridge}.allowedTCPPorts =
     [ config.services.postgresql.settings.port ] ++ builtins.attrValues redisPorts;
