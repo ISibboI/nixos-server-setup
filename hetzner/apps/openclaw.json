@@ -55,7 +55,9 @@
       "allowlistOnly": true,
       "groupPolicy": "disabled",
       "joinIntro": false,
-      "autoJoin": "always"
+      // The DM with the owner exists; don't accept any further invites.
+      // To start a new DM, set "always" temporarily.
+      "autoJoin": "off"
     }
   }
 }
