@@ -13,9 +13,9 @@
       "model": { "primary": "openrouter/anthropic/claude-haiku-5.5" },
       // 1-hour prompt cache (OpenRouter's Anthropic route sends ttl "1h"):
       // chats and the 30-min heartbeat often come more than 5 minutes apart.
-      "models": {
-        "openrouter/anthropic/claude-haiku-5.5": { "params": { "cacheRetention": "long" } }
-      },
+      // Global default, so it applies to every model incl. the heartbeat
+      // job's; automation jobs have no cache setting of their own.
+      "params": { "cacheRetention": "long" },
       "skills": [],
       "skipBootstrap": true,
       "contextInjection": "never"
