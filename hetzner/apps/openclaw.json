@@ -63,6 +63,9 @@
     // `openclaw plugins install @openclaw/matrix` and `@openclaw/searxng-plugin`
     // (config is read-only, so the install can't enable them itself).
     "entries": {
+      // Old memory plugin, superseded by Knowledge; otherwise it still loads
+      // as a dreaming sidecar.
+      "memory-core": { "enabled": false },
       "matrix": { "enabled": true },
       // SearXNG runs natively on the host, listening on the apps bridge.
       "searxng": {
