@@ -116,6 +116,10 @@ services:
     image: openclaw-rust:local
     container_name: openclaw
     restart: unless-stopped
+    # OpenClaw persists its Matrix crypto state on shutdown and refuses to
+    # reuse it after a hard kill ("unsafe final state"). Docker's default
+    # 10 s before SIGKILL is too short for that, so give it two minutes.
+    stop_grace_period: 120s
     init: true
     command: ["node", "dist/index.js", "gateway", "--bind", "lan", "--port", "18789"]
     env_file:

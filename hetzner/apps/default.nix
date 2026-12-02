@@ -172,6 +172,8 @@ in {
           RemainAfterExit = true;
           # Image pulls and builds can take a while.
           TimeoutStartSec = "15min";
+          # `down` waits for each container's stop_grace_period (OpenClaw: 120 s).
+          TimeoutStopSec = "5min";
           ExecStart = "${dockerCompose} up -d --build --remove-orphans";
           ExecReload = "${dockerCompose} up -d --build --remove-orphans";
           ExecStop = "${dockerCompose} down";
