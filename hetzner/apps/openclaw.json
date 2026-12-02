@@ -1,0 +1,54 @@
+{
+  // OpenClaw gateway config, mounted read-only into the container
+  // (OPENCLAW_CONFIG_READONLY=1). ${VARS} come from the container
+  // environment, see compose.yaml. Kept deliberately small to save tokens.
+  "gateway": {
+    "mode": "local",
+    "bind": "lan",
+    "port": 18789,
+    "auth": { "mode": "token", "token": "${OPENCLAW_GATEWAY_TOKEN}" }
+  },
+  "agents": {
+    "defaults": {
+      "model": { "primary": "openrouter/anthropic/claude-haiku-5.5" },
+      "skills": [],
+      "skipBootstrap": true,
+      "contextInjection": "never"
+    }
+  },
+  "tools": {
+    "profile": "minimal",
+    // On top of the minimal profile: web search via our SearXNG.
+    "alsoAllow": ["web_search"],
+    // The gateway tool lets the agent reconfigure and restart OpenClaw.
+    "deny": ["gateway"],
+    "web": {
+      "search": { "enabled": true, "provider": "searxng" },
+      "fetch": { "enabled": false }
+    }
+  },
+  "browser": { "enabled": false },
+  "cron": { "enabled": false, "triggers": { "enabled": false } },
+  "plugins": {
+    "slots": { "memory": "none" },
+    "entries": {
+      // SearXNG runs natively on the host, listening on the apps bridge.
+      "searxng": { "config": { "webSearch": { "baseUrl": "http://host.docker.internal:8890" } } }
+    }
+  },
+  "channels": {
+    "matrix": {
+      // Homeserver, user ID and password come from MATRIX_HOMESERVER,
+      // MATRIX_USER_ID and MATRIX_PASSWORD.
+      "enabled": true,
+      "deviceName": "OpenClaw",
+      "encryption": true,
+      // Only direct messages from the owner; no rooms.
+      "dm": { "policy": "allowlist", "allowFrom": ["${OPENCLAW_OWNER_MXID}"] },
+      "allowlistOnly": true,
+      "groupPolicy": "disabled",
+      "joinIntro": false,
+      "autoJoin": "always"
+    }
+  }
+}

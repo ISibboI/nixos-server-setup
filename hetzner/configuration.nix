@@ -575,9 +575,9 @@ in {
     dataDir = "audiobookshelf";
   };
 
-  # SearXNG, the search backend for OpenClaw. Only reachable from the host.
-  # When OpenClaw's container needs it, bind it to the gateway of
-  # OpenClaw's Docker network as well and open the port on that bridge only.
+  # SearXNG, the search backend for OpenClaw. It listens on the gateway of
+  # the apps Docker network (see apps/default.nix), where the port is open
+  # on that bridge only; ip_nonlocal_bind lets it start before Docker.
   services.searx = {
     enable = true;
     # Generated on first start by searx-secret.service, so nothing to manage.
@@ -585,7 +585,7 @@ in {
     settings = {
       use_default_settings = true;
       server = {
-        bind_address = "127.0.0.1";
+        bind_address = "172.30.0.1";
         port = 8890;
         secret_key = "$SEARX_SECRET_KEY";
         # The limiter blocks bot-like traffic, which is what OpenClaw is.

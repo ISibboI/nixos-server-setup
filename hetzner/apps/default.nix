@@ -1,5 +1,5 @@
-# Container apps (Endurain, Reitti) run from ./compose.yaml, plus the
-# host-side databases they use. PostgreSQL itself is configured in
+# Container apps (Endurain, Reitti, OpenClaw) run from ./compose.yaml, plus
+# the host-side databases they use. PostgreSQL itself is configured in
 # ../configuration.nix; this module only adds the databases, roles and
 # network access the containers need.
 { config, pkgs, lib, ... }:
@@ -11,7 +11,18 @@ let
   # does not change the unit (which would restart all containers) but
   # triggers a reload instead.
   composePath = "/etc/apps/compose.yaml";
-  dockerCompose = "${pkgs.docker-compose}/bin/docker-compose -f ${composePath}";
+  dockerCompose = "${pkgs.docker-compose}/bin/docker-compose -f ${composePath} --env-file /etc/apps/compose.env";
+
+  # Values compose.yaml interpolates. Same /etc trick as the compose file, so a
+  # change only recreates the affected containers.
+  domain = config.networking.domain;
+  composeEnv = pkgs.writeText "compose.env" ''
+    ENDURAIN_HOST=https://endurain.${domain}
+    MATRIX_HOMESERVER=https://matrix.${domain}
+    MATRIX_USER_ID=@openclaw:${domain}
+    OPENCLAW_OWNER_MXID=@sibbo:${domain}
+    OPENCLAW_CONFIG=${./openclaw.json}
+  '';
   psql = "${config.services.postgresql.package}/bin/psql";
 
   # The "apps" Docker network. Its gateway is the host address containers
@@ -115,6 +126,23 @@ in {
         '';
       };
 
+      # OpenClaw's gateway token, generated once.
+      openclaw-secrets = {
+        description = "Generate OpenClaw gateway token";
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          StateDirectory = "openclaw-secrets";
+          StateDirectoryMode = "0700";
+          UMask = "0077";
+        };
+        script = ''
+          if [ ! -s /var/lib/openclaw-secrets/gateway.env ]; then
+            echo "OPENCLAW_GATEWAY_TOKEN=$(${pkgs.openssl}/bin/openssl rand -hex 32)" > /var/lib/openclaw-secrets/gateway.env
+          fi
+        '';
+      };
+
       docker-apps = {
         description = "Container apps (compose project \"apps\")";
         wantedBy = [ "multi-user.target" ];
@@ -122,17 +150,19 @@ in {
           "docker.service"
           "docker-apps-network.service"
           "apps-db-setup.service"
+          "openclaw-secrets.service"
           "postgresql.service"
+          "searx.service"
         ] ++ map (name: "redis-${name}.service") (builtins.attrNames redisPorts);
         requires = [
           "docker.service"
           "docker-apps-network.service"
           "apps-db-setup.service"
+          "openclaw-secrets.service"
         ];
-        environment.ENDURAIN_HOST = "https://endurain.${config.networking.domain}";
         # A changed compose file is applied with `up -d`, which only recreates
         # the containers whose definition changed.
-        reloadTriggers = [ composeFile ];
+        reloadTriggers = [ composeFile composeEnv ];
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
@@ -153,12 +183,14 @@ in {
   ];
 
   environment.etc."apps/compose.yaml".source = composeFile;
+  environment.etc."apps/compose.env".source = composeEnv;
 
   # Lets PostgreSQL bind the bridge address before Docker has created it.
   boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
 
   networking.firewall.interfaces.${network.bridge}.allowedTCPPorts =
-    [ config.services.postgresql.settings.port ] ++ builtins.attrValues redisPorts;
+    [ config.services.postgresql.settings.port config.services.searx.settings.server.port ]
+    ++ builtins.attrValues redisPorts;
 
   systemd.tmpfiles.rules = [
     # Endurain runs as UID 1000 inside its container.
@@ -169,5 +201,7 @@ in {
     "d /var/lib/reitti/data 0750 root root -"
     # nginx in the tile-cache image runs as UID 101.
     "d /var/cache/reitti-tile-cache 0750 101 101 -"
+    # OpenClaw runs as UID 1000 (node) inside its container.
+    "d /var/lib/openclaw 0700 1000 1000 -"
   ];
 }
