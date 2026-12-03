@@ -426,6 +426,8 @@ in {
         openDefaultPorts = false;
         overrideDevices = false;
         overrideFolders = false;
+        # No LAN on a server, so disable local discovery entirely.
+        settings.options.localAnnounceEnabled = false;
     };
   };
 
