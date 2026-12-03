@@ -482,6 +482,7 @@
         entities = {
           "light.sebastian_room" = {
             state = "on";
+            brightness = 255;
             color_temp_kelvin = 3500;
             color_mode = "color_temp";
           };
