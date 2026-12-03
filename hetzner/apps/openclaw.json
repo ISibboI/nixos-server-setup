@@ -16,7 +16,20 @@
       // Global default, so it applies to every model incl. the heartbeat
       // job's; automation jobs have no cache setting of their own.
       "params": { "cacheRetention": "long" },
-      "skills": [],
+      // Allowlist of bundled/plugin skills shown in the prompt (each costs a
+      // line of tokens). Learned Skill Workshop skills bypass this list.
+      "skills": [
+        "weather",
+        "knowledge-capture",
+        "knowledge-recall",
+        "knowledge-correct",
+        "knowledge-ingest",
+        "knowledge-meeting-ingest",
+        "knowledge-source-ingest",
+        "knowledge-entities",
+        "knowledge-claim-consolidation",
+        "knowledge-automation"
+      ],
       // Workspace files (AGENTS.md, SOUL.md, ...) are ours, copied into
       // /var/lib/openclaw/workspace by hand and edited by the agent; don't
       // seed OpenClaw's defaults. They are injected into every session.
