@@ -34,7 +34,9 @@
       // /var/lib/openclaw/workspace by hand and edited by the agent; don't
       // seed OpenClaw's defaults. They are injected into every session.
       "skipBootstrap": true
-    }
+    },
+    // Requested by `openclaw doctor --fix` (2026.12.1).
+    "entries": { "main": {} }
   },
   // The owner may run owner-only commands and gets operator permissions in
   // its Matrix turns.
@@ -96,6 +98,8 @@
       // as a dreaming sidecar.
       "memory-core": { "enabled": false },
       "matrix": { "enabled": true },
+      // Bundled; enabled explicitly as requested by `openclaw doctor --fix`.
+      "openrouter": { "enabled": true },
       // SearXNG runs natively on the host, listening on the apps bridge.
       "searxng": {
         "enabled": true,
@@ -119,5 +123,7 @@
       // To start a new DM, set "always" temporarily.
       "autoJoin": "off"
     }
-  }
+  },
+  // Version stamp requested by `openclaw doctor --fix`.
+  "meta": { "lastTouchedVersion": "2026.12.1" }
 }
