@@ -422,7 +422,8 @@ in {
         enable = true;
         user = "syncthing";
         dataDir = "/home/syncthing";    # Default folder for new synced folders
-        openDefaultPorts = true;
+        # Only open the sync port; local discovery (21027/udp) is useless on a server.
+        openDefaultPorts = false;
         overrideDevices = false;
         overrideFolders = false;
     };
@@ -646,7 +647,9 @@ in {
   };
 
   # Firewall
-  networking.firewall.allowedTCPPorts = [ 80 443 ];
+  networking.firewall.allowedTCPPorts = [ 80 443 22000 ];
+  # Syncthing sync over QUIC.
+  networking.firewall.allowedUDPPorts = [ 22000 ];
 
   # This value determines the NixOS release with which your system is to be
   # compatible, in order to avoid breaking some software such as database
