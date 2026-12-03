@@ -64,13 +64,10 @@
       // so the agent can learn while no bundled/plugin skills are visible.
       "skill_workshop",
       "skill_library",
-      // Memory is the Knowledge plugin, core tools only: save claims, resolve
-      // a page by name, keyword search, read one record. The other knowledge_*
-      // tools and memory-core's group:memory stay off.
-      "knowledge_remember",
-      "knowledge_lookup",
-      "knowledge_grep",
-      "knowledge_record"
+      // Memory is the Knowledge plugin with all its knowledge_* tools (38),
+      // so the allowed Knowledge skills (ingest, consolidation, ...) work.
+      // memory-core's group:memory stays off.
+      "knowledge_*"
     ],
     // minimal includes gateway maintenance actions; deny self-management.
     "deny": ["gateway", "plugins", "openclaw"],
