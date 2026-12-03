@@ -28,7 +28,10 @@
         "knowledge-source-ingest",
         "knowledge-entities",
         "knowledge-claim-consolidation",
-        "knowledge-automation"
+        "knowledge-automation",
+        // Google via the gog CLI (in the image), read-only: see the GOG_*
+        // env in compose.yaml and the read-only OAuth grant.
+        "gog"
       ],
       // Workspace files (AGENTS.md, SOUL.md, ...) are ours, copied into
       // /var/lib/openclaw/workspace by hand and edited by the agent; don't

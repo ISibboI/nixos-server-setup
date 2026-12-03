@@ -129,9 +129,11 @@ in {
         '';
       };
 
-      # OpenClaw's gateway token, generated once.
+      # OpenClaw's gateway token and the password of gog's file keyring
+      # (Google tokens), each generated once. Changing the keyring password
+      # would make the stored Google tokens unreadable.
       openclaw-secrets = {
-        description = "Generate OpenClaw gateway token";
+        description = "Generate OpenClaw gateway token and gog keyring password";
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
@@ -142,6 +144,9 @@ in {
         script = ''
           if [ ! -s /var/lib/openclaw-secrets/gateway.env ]; then
             echo "OPENCLAW_GATEWAY_TOKEN=$(${pkgs.openssl}/bin/openssl rand -hex 32)" > /var/lib/openclaw-secrets/gateway.env
+          fi
+          if [ ! -s /var/lib/openclaw-secrets/gog.env ]; then
+            echo "GOG_KEYRING_PASSWORD=$(${pkgs.openssl}/bin/openssl rand -hex 32)" > /var/lib/openclaw-secrets/gog.env
           fi
         '';
       };
@@ -210,6 +215,8 @@ in {
     # OpenClaw runs as UID 1000 (node) inside its container.
     "d /var/lib/openclaw 0700 1000 1000 -"
     "d /var/lib/openclaw/workspace 0700 1000 1000 -"
+    # gog's GOG_HOME (OAuth client JSON, encrypted token keyring).
+    "d /var/lib/openclaw/gog 0700 1000 1000 -"
     # Filebrowser for that workspace, same UID.
     "d /var/lib/filebrowser-openclaw 0700 1000 1000 -"
     "d /var/lib/filebrowser-openclaw/database 0700 1000 1000 -"
