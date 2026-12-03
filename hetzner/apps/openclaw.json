@@ -41,6 +41,21 @@
     // Requested by `openclaw doctor --fix` (2026.12.1).
     "entries": { "main": {} }
   },
+  // Session context limit: 100k tokens instead of the model's 1M window, to
+  // bound per-message cost; compaction kicks in before that. 2026.12.1 has no
+  // agent-wide key, the cap is per model and applies to every agent using it.
+  // Add an entry here when switching models. "merge" keeps the built-in
+  // OpenRouter provider and only overlays this field.
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "openrouter": {
+        "models": [
+          { "id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "contextTokens": 100000 }
+        ]
+      }
+    }
+  },
   // The owner may run owner-only commands and gets operator permissions in
   // its Matrix turns.
   "commands": { "ownerAllowFrom": ["matrix:${OPENCLAW_OWNER_MXID}"] },
