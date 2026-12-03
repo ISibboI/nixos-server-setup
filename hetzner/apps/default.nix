@@ -24,6 +24,7 @@ let
     MATRIX_HOMESERVER=https://matrix.${domain}
     MATRIX_USER_ID=@openclaw:${domain}
     OPENCLAW_OWNER_MXID=@sibbo:${domain}
+    COPYPARTY_CONFIG=${./copyparty.conf}
     OPENCLAW_CONFIG=${./openclaw.json}
   '';
   psql = "${config.services.postgresql.package}/bin/psql";
@@ -217,9 +218,6 @@ in {
     "d /var/lib/openclaw/workspace 0700 1000 1000 -"
     # gog's GOG_HOME (OAuth client JSON, encrypted token keyring).
     "d /var/lib/openclaw/gog 0700 1000 1000 -"
-    # Filebrowser for that workspace, same UID.
-    "d /var/lib/filebrowser-openclaw 0700 1000 1000 -"
-    "d /var/lib/filebrowser-openclaw/database 0700 1000 1000 -"
-    "d /var/lib/filebrowser-openclaw/config 0700 1000 1000 -"
+    "d /var/lib/copyparty-openclaw 0700 1000 1000 -"
   ];
 }

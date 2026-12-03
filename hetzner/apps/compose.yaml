@@ -178,24 +178,18 @@ services:
     networks:
       - apps
 
-  # Web file manager for OpenClaw's workspace, at astra.<domain> behind
-  # nginx basic auth (see configuration.nix). It has no login of its own
-  # (--noauth applies when it creates its database on first start).
-  filebrowser-openclaw:
-    image: filebrowser/filebrowser:v2.63.23@sha256:a469ea076d4a1b4b1d86a41d130f2f536cd9da996a2b1fb39c0d7635f9d89b9a
-    container_name: filebrowser-openclaw
+  # Nginx on the host authenticates access to this workspace.
+  copyparty-openclaw:
+    image: copyparty/ac:1.20.28@sha256:75c58da287339fc4fd93974b4f19b72a2e7efe5431edf405b4b3295f0662a711
+    container_name: copyparty-openclaw
     restart: unless-stopped
-    # Same UID as OpenClaw, which owns the workspace.
     user: "1000:1000"
-    command: ["--noauth"]
     volumes:
-      - /var/lib/openclaw/workspace:/srv
-      - /var/lib/filebrowser-openclaw/database:/database
-      - /var/lib/filebrowser-openclaw/config:/config
+      - /var/lib/openclaw/workspace:/w:rw
+      - /var/lib/copyparty-openclaw:/cfg
+      - ${COPYPARTY_CONFIG}:/cfg/workspace.conf:ro
     ports:
-      - "127.0.0.1:8085:80"
-    networks:
-      - apps
+      - "127.0.0.1:8085:3923"
 
 networks:
   apps:

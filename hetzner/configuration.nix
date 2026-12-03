@@ -401,8 +401,15 @@ in {
       # Actual budget
       "actual.${config.networking.domain}" = proxy 5006;
 
-      # Astra: filebrowser for OpenClaw's workspace (apps/compose.yaml)
-      "astra.${config.networking.domain}" = proxy 8085 // {
+      # Astra: copyparty for OpenClaw's workspace (apps/compose.yaml)
+      "astra.${config.networking.domain}" = base {
+        "/" = {
+          proxyPass = "http://127.0.0.1:8085";
+          extraConfig = ''
+            proxy_set_header Authorization "";
+          '';
+        };
+      } // {
         basicAuthFile = "/var/www/.htpasswd";
       };
     };
