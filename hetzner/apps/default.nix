@@ -218,6 +218,7 @@ in {
     "d /var/lib/openclaw/workspace 0700 1000 1000 -"
     # gog's GOG_HOME (OAuth client JSON, encrypted token keyring).
     "d /var/lib/openclaw/gog 0700 1000 1000 -"
+    "d /var/lib/opentodo 0700 65532 65532 -"
     "d /var/lib/copyparty-openclaw 0700 1000 1000 -"
   ];
 }
