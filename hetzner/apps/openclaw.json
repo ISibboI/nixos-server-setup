@@ -8,6 +8,20 @@
     "port": 18789,
     "auth": { "mode": "token", "token": "${OPENCLAW_GATEWAY_TOKEN}" }
   },
+  "mcp": {
+    "servers": {
+      "osm": {
+        "command": "/opt/routing/node_modules/.bin/osm-mcp",
+        "env": { "OSM_ALLOW_TOOLS": "essential" }
+      },
+      "digitransit": {
+        "command": "node",
+        "args": ["/opt/routing/digitransit.mjs"],
+        "env": { "DIGITRANSIT_API_KEY": "${DIGITRANSIT_API_KEY}" },
+        "requestTimeoutMs": 45000
+      }
+    }
+  },
   "agents": {
     "defaults": {
       "model": { "primary": "openrouter/anthropic/claude-haiku-5.5" },
@@ -72,6 +86,8 @@
       "group:sessions",
       "group:messaging",
       "group:media",
+      "mcp__osm__*",
+      "mcp__digitransit__*",
       "agents_list",
       "get_goal",
       "create_goal",

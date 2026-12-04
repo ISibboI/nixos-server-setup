@@ -123,6 +123,8 @@ services:
          && tar -xzf /tmp/gog.tar.gz -C /tmp/gog \
          && install -m 0755 /tmp/gog/gog /usr/local/bin/gog \
          && rm -rf /tmp/gog /tmp/gog.tar.gz
+        RUN npm install --prefix /opt/routing --omit=dev --no-audit --no-fund \
+              osm-mcp@0.3.2 @modelcontextprotocol/sdk@1.32.2 zod@4.4.3 luxon@3.7.2
         USER node
     image: openclaw-rust:local
     container_name: openclaw
@@ -164,6 +166,7 @@ services:
     volumes:
       # State, installed plugins, workspace and the Matrix crypto store.
       - /var/lib/openclaw:/home/node/.openclaw
+      - ${DIGITRANSIT_SERVER}:/opt/routing/digitransit.mjs:ro
       - ${OPENCLAW_CONFIG:?set in /etc/apps/compose.env}:/run/config/openclaw.json:ro
     ports:
       # Gateway and Control UI; no nginx vhost, reach it via an SSH tunnel.

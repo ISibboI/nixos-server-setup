@@ -25,6 +25,7 @@ let
     MATRIX_USER_ID=@openclaw:${domain}
     OPENCLAW_OWNER_MXID=@sibbo:${domain}
     COPYPARTY_CONFIG=${./copyparty.conf}
+    DIGITRANSIT_SERVER=${./digitransit.mjs}
     OPENCLAW_CONFIG=${./openclaw.json}
   '';
   psql = "${config.services.postgresql.package}/bin/psql";
