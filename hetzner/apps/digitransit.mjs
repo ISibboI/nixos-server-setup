@@ -117,7 +117,7 @@ tool("route_public_transport", "Plan Finnish public transport between names or a
   const { planConnection } = await query(plan, { origin: endpoint(a), destination: endpoint(b),
     ...(arrival_time ? { when: { latestArrival: instant }, last: 2 } : { when: { earliestDeparture: instant }, first: 2 }) });
   return { from: a.label, to: b.label, errors: planConnection.routingErrors,
-    itineraries: planConnection.edges.map(({ node }) => ({
+    itineraries: planConnection.edges.slice(0, 2).map(({ node }) => ({
       departure: node.start, arrival: node.end, minutes: Math.round(node.duration / 60),
       transfers: node.numberOfTransfers, legs: node.legs.map(legSummary),
     })) };
