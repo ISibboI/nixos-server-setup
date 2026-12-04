@@ -104,7 +104,7 @@ services:
         FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS rust
         FROM rust AS routing-build
         WORKDIR /build
-        ADD --checksum=sha256:3b330f10a570b696ab6da76d5ebd35a516f11fb475499241df2fd46198ac5936 https://codeload.github.com/ISibboI/unified-routing-mcp/tar.gz/8ab4672d3d340abe222fe23c410eb63ae95a1510 /tmp/routing.tar.gz
+        ADD --checksum=sha256:adbab315621dcec915c6cea193899e9e7ef072fff85b9d28aa08bf98e6908b59 https://codeload.github.com/ISibboI/unified-routing-mcp/tar.gz/14d865d60043b9814e168ef7bdbc4768c37f66d8 /tmp/routing.tar.gz
         RUN tar -xzf /tmp/routing.tar.gz --strip-components=1
         RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/build/target \
             touch src/*.rs && cargo build -j 2 --locked --release && cp target/release/unified-routing-mcp /usr/local/bin/
