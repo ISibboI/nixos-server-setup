@@ -309,6 +309,11 @@ in {
       ${pkgs.coreutils}/bin/nice -n 10 ${pkgs.duperemove}/bin/duperemove -rhd --hashfile /backup/duperemove_hashfile /backup/monthly /backup/yearly
     '';
     serviceConfig = {
+      # Limit the logical volume before RAID splits requests across its disks.
+      IOReadBandwidthMax = "/dev/mapper/vg0-root0 12M";
+      IOWriteBandwidthMax = "/dev/mapper/vg0-root0 4M";
+      IOReadIOPSMax = "/dev/mapper/vg0-root0 30";
+      IOWriteIOPSMax = "/dev/mapper/vg0-root0 15";
       Type = "oneshot";
       User = "root";
     };

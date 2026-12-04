@@ -1,4 +1,13 @@
-{ config, pkgs, ... }: {
+{ config, pkgs, ... }:
+let
+  disk = "/dev/disk/by-id/wwn-0x5000c500f740fcf0";
+  localBackupIO = {
+    IOReadBandwidthMax = "${disk} 8M";
+    IOWriteBandwidthMax = "${disk} 6M";
+    IOReadIOPSMax = "${disk} 30";
+    IOWriteIOPSMax = "${disk} 20";
+  };
+in {
   systemd.timers."backup-daily" = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
@@ -46,49 +55,49 @@
 
   systemd.services."backup-daily" = {
     script = ''
-      # Back up the second most recent backup from hetzner.
-
-      set -eu
-      set -o errexit
-      set -o nounset
-      set -o pipefail
-
-      readonly REMOTE="${config.networking.domain}"
-      readonly REMOTE_BASE_DIR="/backup/daily/"
-      readonly BACKUP_DATE=$(${pkgs.openssh}/bin/ssh "$REMOTE" ls -r "$REMOTE_BASE_DIR" | tail +2 | head -1)
-      readonly REMOTE_DIR="''${REMOTE_BASE_DIR}''${BACKUP_DATE}/"
-
-      readonly LOCAL_BASE_DIR="/backup/daily/"
-      readonly LOCAL_DIR="''${LOCAL_BASE_DIR}''${BACKUP_DATE}/"
-      echo "Backing up $REMOTE:$REMOTE_DIR into $LOCAL_DIR"
-
-      readonly LINK_DIR=$(${pkgs.coreutils}/bin/ls -r "''${LOCAL_BASE_DIR}" | ${pkgs.gnugrep}/bin/grep -v "''${BACKUP_DATE}" | head -1)
-      if [ -n "$LINK_DIR" ]; then
-        readonly LINK_DEST="--link-dest ''${LOCAL_BASE_DIR}''${LINK_DIR}"
-        echo "Using $LINK_DEST"
-      else
-        readonly LINK_DEST=""
-        echo "Not using --link-dest"
+      set -euo pipefail
+      readonly remote="${config.networking.domain}"
+      # Read the completed-snapshot pointer exactly once. Every subsequent
+      # remote operation uses the resulting immutable dated path.
+      snapshot=$(${pkgs.openssh}/bin/ssh "$remote" readlink -e -- /backup/latest)
+      if [[ ! "$snapshot" =~ ^/backup/daily/([0-9]{4}-[0-9]{2}-[0-9]{2})$ ]]; then
+        echo "Remote latest pointer did not resolve to a dated snapshot" >&2
+        exit 1
+      fi
+      date_name=''${BASH_REMATCH[1]}
+      base=/backup/daily
+      dest="$base/$date_name"
+      mkdir -p "$base"
+      if [[ -f "$dest/.local-pull-complete" ]]; then
+        echo "Already pulled $date_name"
+        exit 0
       fi
 
-      ${pkgs.coreutils}/bin/mkdir -p "$REMOTE_DIR"
-      ${pkgs.coreutils}/bin/mkdir -p "$LOCAL_DIR"
-
-      # Rsync
-      set +e
-      ${pkgs.rsync}/bin/rsync -av --delete -e '${pkgs.openssh}/bin/ssh' $LINK_DEST "''${REMOTE}:''${REMOTE_DIR}" "''${LOCAL_DIR}"
-      RET=$?
-      set -e
-
-      if [ $RET -eq 24 ]; then
-        RET=0
+      # Start with an empty destination for --link-dest. Reusing an
+      # interrupted tree can change metadata shared with an older snapshot.
+      work=/backup/incomplete-local-pull
+      rm -rf -- "$work"
+      mkdir "$work"
+      link_args=()
+      for prior in "$base"/????-??-??; do
+        if [[ -d "$prior" && "$prior" < "$dest" ]]; then
+          link_args=(--link-dest="$prior")
+        fi
+      done
+      # Older deployments wrote directly into dated directories. Verify
+      # those in place once before marking them complete.
+      if [[ -d "$dest" ]]; then
+        work="$dest"
       fi
-      if [ $RET -ne 0 ]; then
-        ${pkgs.coreutils}/bin/echo "rsync failed with exit code $RET"
-        exit $RET
+      echo "Pulling $remote:$snapshot into $dest"
+      ${pkgs.rsync}/bin/rsync -a --stats --delete --exclude=/.local-pull-complete \
+        -e ${pkgs.openssh}/bin/ssh "''${link_args[@]}" "$remote:$snapshot/" "$work/"
+      touch "$work/.local-pull-complete"
+      if [[ "$work" != "$dest" ]]; then
+        mv -T "$work" "$dest"
       fi
     '';
-    serviceConfig = {
+    serviceConfig = localBackupIO // {
       Type = "oneshot";
       User = "root";
     };
@@ -212,7 +221,7 @@
       echo "Running duperemove"
       ${pkgs.coreutils}/bin/nice -n 10 ${pkgs.duperemove}/bin/duperemove -rhd --hashfile /backup/duperemove_hashfile /backup/yearly
     '';
-    serviceConfig = {
+    serviceConfig = localBackupIO // {
       Type = "oneshot";
       User = "root";
     };
