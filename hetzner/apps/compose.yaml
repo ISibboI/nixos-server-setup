@@ -145,6 +145,7 @@ services:
       - /etc/nixos/openclaw-matrix.env
       - /var/lib/openclaw-secrets/gateway.env
       - /var/lib/openclaw-secrets/gog.env
+      - /var/lib/openclaw-secrets/opentodo.env
     environment:
       HOME: /home/node
       TZ: Europe/Helsinki

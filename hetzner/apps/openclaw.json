@@ -10,6 +10,11 @@
   },
   "mcp": {
     "servers": {
+      "opentodo": {
+        "url": "http://opentodo:8080/mcp",
+        "transport": "streamable-http",
+        "headers": { "Authorization": "Bearer ${OPENTODO_AGENT_TOKEN}" }
+      },
       "routing": {
         "command": "/usr/local/bin/unified-routing-mcp",
         "env": { "DIGITRANSIT_API_KEY": "${DIGITRANSIT_API_KEY}" },
@@ -82,6 +87,19 @@
       "group:messaging",
       "group:media",
       "routing__*",
+      "opentodo__list_projects",
+      "opentodo__list_tasks",
+      "opentodo__get_task",
+      "opentodo__search_tasks",
+      "opentodo__create_tasks",
+      "opentodo__update_tasks",
+      "opentodo__complete_tasks",
+      "opentodo__list_notes",
+      "opentodo__get_note",
+      "opentodo__search_notes",
+      "opentodo__create_note",
+      "opentodo__update_note",
+      "opentodo__append_to_note",
       "agents_list",
       "get_goal",
       "create_goal",
