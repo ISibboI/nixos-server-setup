@@ -20,6 +20,7 @@ let
   # change only recreates the affected containers.
   domain = config.networking.domain;
   composeEnv = pkgs.writeText "compose.env" ''
+    OPENTODO_HOST=https://todo.${domain}
     ENDURAIN_HOST=https://endurain.${domain}
     MATRIX_HOMESERVER=https://matrix.${domain}
     MATRIX_USER_ID=@openclaw:${domain}

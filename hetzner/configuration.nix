@@ -401,6 +401,13 @@ in {
       # Actual budget
       "actual.${config.networking.domain}" = proxy 5006;
 
+      "todo.${config.networking.domain}" = base {
+        "/" = {
+          proxyPass = "http://127.0.0.1:8086";
+          proxyWebsockets = true;
+        };
+      };
+
       # Astra: copyparty for OpenClaw's workspace (apps/compose.yaml)
       "astra.${config.networking.domain}" = base {
         "/" = {

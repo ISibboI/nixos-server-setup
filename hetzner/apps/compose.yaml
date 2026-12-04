@@ -189,6 +189,7 @@ services:
     image: ghcr.io/opentodoapp/opentodo:1.15.0@sha256:e2128f3bcb7f55dae8086077ee36cd0d83a26fbc944a34cdacb72c451b76385b
     restart: unless-stopped
     environment:
+      OPENTODO_BASE_URL: ${OPENTODO_HOST}
       OPENTODO_SETUP_CODE: required
       OPENTODO_ALLOW_SIGNUP: "false"
       OPENTODO_MCP: "true"
