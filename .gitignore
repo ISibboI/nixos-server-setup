@@ -15,4 +15,5 @@
 /nextcloud-postgres-pass.txt
 
 # Vim swap files (.swp, .swo, .swn, and subsequent names)
-*.s[a-w][a-z]
+.*.sw[a-p]
+.*.s[a-v][a-z]
