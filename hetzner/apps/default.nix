@@ -154,7 +154,9 @@ in {
           # Home Assistant long-lived access token, put in by hand. Until
           # then a placeholder, so the config's ''${HA_MCP_TOKEN} resolves and
           # the gateway starts (the MCP server is just unreachable).
-          if [ ! -s /var/lib/openclaw-secrets/homeassistant.env ]; then
+          # Also when the token line is empty: an empty variable fails the
+          # gateway's config load just like a missing one.
+          if ! grep -qs '^HA_MCP_TOKEN=.' /var/lib/openclaw-secrets/homeassistant.env; then
             echo "HA_MCP_TOKEN=not-configured" > /var/lib/openclaw-secrets/homeassistant.env
           fi
         '';
