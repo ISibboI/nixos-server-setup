@@ -102,6 +102,12 @@ services:
       context: .
       dockerfile_inline: |
         FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS rust
+        FROM rust AS routing-build
+        WORKDIR /build
+        ADD --checksum=sha256:ed027a56d2116ec05ae63064f7b93f24b804c524923a7eaa9eeef24be10d9674 https://codeload.github.com/ISibboI/unified-routing-mcp/tar.gz/ee0bd54a993d87dcfe74ed6ab8ede82a16365b22 /tmp/routing.tar.gz
+        RUN tar -xzf /tmp/routing.tar.gz --strip-components=1
+        RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/build/target \
+            cargo build -j 2 --locked --release && cp target/release/unified-routing-mcp /usr/local/bin/
         FROM ghcr.io/openclaw/openclaw:2026.12.1@sha256:0085050fc72d6c4388e1369d189e849a2bce66390134cdd7ddf5568ddda27541
         USER root
         # Linker, libc headers and pkg-config/OpenSSL for common crates.
@@ -123,8 +129,7 @@ services:
          && tar -xzf /tmp/gog.tar.gz -C /tmp/gog \
          && install -m 0755 /tmp/gog/gog /usr/local/bin/gog \
          && rm -rf /tmp/gog /tmp/gog.tar.gz
-        RUN npm install --prefix /opt/routing --omit=dev --no-audit --no-fund \
-              osm-mcp@0.3.2 @modelcontextprotocol/sdk@1.32.2 zod@4.4.3 luxon@3.7.2
+        COPY --from=routing-build /usr/local/bin/unified-routing-mcp /usr/local/bin/
         USER node
     image: openclaw-rust:local
     container_name: openclaw
@@ -166,7 +171,6 @@ services:
     volumes:
       # State, installed plugins, workspace and the Matrix crypto store.
       - /var/lib/openclaw:/home/node/.openclaw
-      - ${DIGITRANSIT_SERVER}:/opt/routing/digitransit.mjs:ro
       - ${OPENCLAW_CONFIG:?set in /etc/apps/compose.env}:/run/config/openclaw.json:ro
     ports:
       # Gateway and Control UI; no nginx vhost, reach it via an SSH tunnel.

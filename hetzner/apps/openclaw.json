@@ -10,15 +10,10 @@
   },
   "mcp": {
     "servers": {
-      "osm": {
-        "command": "/opt/routing/node_modules/.bin/osm-mcp",
-        "env": { "OSM_ALLOW_TOOLS": "essential" }
-      },
-      "digitransit": {
-        "command": "node",
-        "args": ["/opt/routing/digitransit.mjs"],
+      "routing": {
+        "command": "/usr/local/bin/unified-routing-mcp",
         "env": { "DIGITRANSIT_API_KEY": "${DIGITRANSIT_API_KEY}" },
-        "requestTimeoutMs": 45000
+        "requestTimeoutMs": 90000
       }
     }
   },
@@ -86,8 +81,7 @@
       "group:sessions",
       "group:messaging",
       "group:media",
-      "osm__*",
-      "digitransit__*",
+      "routing__*",
       "agents_list",
       "get_goal",
       "create_goal",
