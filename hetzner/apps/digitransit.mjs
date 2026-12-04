@@ -7,7 +7,7 @@ const zone = "Europe/Helsinki";
 const base = "https://api.digitransit.fi";
 const routing = base + "/routing/v2/finland/gtfs/v1";
 const server = new McpServer({ name: "digitransit", version: "1.0.0" }, {
-  instructions: "Use route_public_transport directly with place names for Finnish transit. Use OSM for walking, cycling, driving or shops. For a walking-time limit, route to candidate shops. Compare modes using the same endpoints and time.",
+  instructions: "Use route_public_transport directly with place names for Finnish transit. Use OSM for walking, cycling, driving or shops. For a walking-time limit, route to candidate shops. Compare modes using the same endpoints and time. Journey fares and live road traffic are unavailable; do not infer them.",
 });
 const name = z.string().trim().min(1).max(200);
 const time = z.string().describe("ISO date and time; local time means Europe/Helsinki.").optional();
@@ -85,7 +85,6 @@ const plan = `query($origin:PlanLabeledLocationInput!, $destination:PlanLabeledL
       start { ${clockFields} } end { ${clockFields} }
       tripOnServiceDate { realTimeTripState { canceled updated } }
       alerts { ${alertFields} }
-      fareProducts { product { name ... on DefaultFareProduct { price { amount currency { code } } } } }
     } } }
   }
 }`;
@@ -105,7 +104,6 @@ function legSummary(leg) {
     estimatedDeparture: leg.start.estimated?.time, estimatedArrival: leg.end.estimated?.time,
   });
   if (leg.alerts?.length) summary.alerts = leg.alerts.slice(0, 3);
-  if (leg.fareProducts?.length) summary.fareOptions = leg.fareProducts.slice(0, 3).map(f => f.product);
   return summary;
 }
 tool("route_public_transport", "Plan Finnish public transport between names or addresses. Supply depart-at or arrive-by, or omit both for now.", {
