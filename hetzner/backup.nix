@@ -1,8 +1,24 @@
-{ config, pkgs, ... }: {
+{ lib, pkgs, ... }:
+let
+  sources = [
+    "/home/syncthing:syncthing"
+    "/syncthing_shared:syncthing_shared"
+    "/var/lib/immich:immich"
+    "/var/lib/nextcloud:nextcloud"
+    "/var/lib/hass/backups:hass"
+    "/var/lib/jellyfin:jellyfin"
+    "/var/lib/private/actual:actual"
+    "/var/lib/navidrome:navidrome"
+    "/var/lib/reitti:reitti"
+    "/var/lib/endurain:endurain"
+    "/var/lib/audiobookshelf:audiobookshelf"
+    "/var/lib/openclaw:openclaw"
+  ];
+in {
   systemd.timers."backup-daily" = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnCalendar = "daily";
+      OnCalendar = "*-*-* 02:00:00";
       Persistent = true;
       Unit = "backup-daily.service";
     };
@@ -47,8 +63,8 @@
   systemd.timers."backup-duperemove" = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      # Run on first Monday of every month at 2am.
-      OnCalendar = "Mon *-*-1..7 02:00:00";
+      # Run on first Monday of every month at 04:30.
+      OnCalendar = "Mon *-*-1..7 04:30:00";
       Persistent = true;
       Unit = "backup-duperemove.service";
     };
@@ -61,7 +77,7 @@
       set -o nounset
       set -o pipefail
 
-      readonly SOURCE_CONFIGS=("/home/syncthing:syncthing" "/syncthing_shared:syncthing_shared" "/var/lib/immich:immich" "/var/lib/nextcloud:nextcloud" "/var/lib/hass/backups:hass" "/var/lib/jellyfin:jellyfin" "/var/lib/private/actual:actual" "/var/lib/navidrome:navidrome" "/var/lib/reitti:reitti" "/var/lib/endurain:endurain" "/var/lib/audiobookshelf:audiobookshelf" "/var/lib/openclaw:openclaw")
+      readonly SOURCE_CONFIGS=(${lib.escapeShellArgs sources})
 
       readonly DATE="''$(${pkgs.coreutils}/bin/date '+%Y-%m-%d')"
       readonly BACKUP_DIR="/backup/daily/$DATE"
@@ -121,6 +137,7 @@
         fi
       done
 
+      ${pkgs.python3}/bin/python3 ${./backup-fix-symlinks.py} "$WORK_DIR" "$PREV_DIR" "''${SOURCE_CONFIGS[@]}"
       ${pkgs.coreutils}/bin/touch "$WORK_DIR/.independent"
       ${pkgs.coreutils}/bin/rm -rf "$BACKUP_DIR"
       ${pkgs.coreutils}/bin/mv "$WORK_DIR" "$BACKUP_DIR"
