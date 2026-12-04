@@ -13,3 +13,6 @@
 /openclaw.env
 /openclaw-matrix.env
 /nextcloud-postgres-pass.txt
+
+# Vim swap files (.swp, .swo, .swn, and subsequent names)
+*.s[a-w][a-z]
