@@ -27,6 +27,7 @@ let
     OPENCLAW_OWNER_MXID=@sibbo:${domain}
     COPYPARTY_CONFIG=${./copyparty.conf}
     OPENCLAW_CONFIG=${./openclaw.json}
+    HOMEASSISTANT_MCP_URL=https://home.${domain}/api/mcp
   '';
   psql = "${config.services.postgresql.package}/bin/psql";
 
@@ -135,7 +136,7 @@ in {
       # (Google tokens), each generated once. Changing the keyring password
       # would make the stored Google tokens unreadable.
       openclaw-secrets = {
-        description = "Generate OpenClaw gateway token and gog keyring password";
+        description = "Generate OpenClaw gateway token, gog keyring password and HA token placeholder";
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
@@ -149,6 +150,12 @@ in {
           fi
           if [ ! -s /var/lib/openclaw-secrets/gog.env ]; then
             echo "GOG_KEYRING_PASSWORD=$(${pkgs.openssl}/bin/openssl rand -hex 32)" > /var/lib/openclaw-secrets/gog.env
+          fi
+          # Home Assistant long-lived access token, put in by hand. Until
+          # then a placeholder, so the config's ''${HA_MCP_TOKEN} resolves and
+          # the gateway starts (the MCP server is just unreachable).
+          if [ ! -s /var/lib/openclaw-secrets/homeassistant.env ]; then
+            echo "HA_MCP_TOKEN=not-configured" > /var/lib/openclaw-secrets/homeassistant.env
           fi
         '';
       };

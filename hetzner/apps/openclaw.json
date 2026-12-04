@@ -19,6 +19,14 @@
         "command": "/usr/local/bin/unified-routing-mcp",
         "env": { "DIGITRANSIT_API_KEY": "${DIGITRANSIT_API_KEY}" },
         "requestTimeoutMs": 90000
+      },
+      // Home Assistant's MCP server (mcp_server integration). It can only see
+      // and control entities exposed to Assist; the token belongs to a
+      // dedicated non-admin HA user.
+      "homeassistant": {
+        "url": "${HOMEASSISTANT_MCP_URL}",
+        "transport": "streamable-http",
+        "headers": { "Authorization": "Bearer ${HA_MCP_TOKEN}" }
       }
     }
   },
@@ -87,6 +95,7 @@
       "group:messaging",
       "group:media",
       "routing__*",
+      "homeassistant__*",
       "opentodo__list_projects",
       "opentodo__list_tasks",
       "opentodo__get_task",

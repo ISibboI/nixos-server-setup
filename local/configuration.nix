@@ -175,6 +175,10 @@ in {
       "isal"
       "zha"
       "roborock"
+      # MCP server at /api/mcp for OpenClaw (Astra) on hetzner. Added once
+      # in the UI (Devices & services > Model Context Protocol Server); it
+      # only exposes entities exposed to Assist.
+      "mcp_server"
     ];
     extraPackages = python3Packages: with python3Packages; [
       aiogithubapi
