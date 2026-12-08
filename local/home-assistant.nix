@@ -107,16 +107,19 @@
       ########################
 
       # One brightness step for Sebastian's room. `direction` is 1 (brighter)
-      # or -1 (dimmer). Steps are even in perceived brightness: the step is
-      # 0.1 in p = (b/255)^(1/2.2), not in raw brightness.
+      # or -1 (dimmer). Steps are even in perceived brightness: the step moves
+      # p = (b/255)^(1/2.2) by `step` (default 0.1), not raw brightness.
+      # `transition` is optional and defaults to 0.3 s.
       sebastian_room_dim_step = {
         alias = "Sebastian's room dim step";
         mode = "queued";
         max = 10;
         fields.direction.description = "1 to brighten, -1 to dim";
+        fields.step.description = "Change in perceived brightness, 0 to 1 (default 0.1)";
+        fields.transition.description = "Fade time in seconds (default 0.3)";
         variables.new_brightness = ''
           {% set b = state_attr('light.sebastian_room', 'brightness') | int(1) %}
-          {% set p = (b / 255) ** (1 / 2.2) + 0.1 * (direction | int) %}
+          {% set p = (b / 255) ** (1 / 2.2) + (step | default(0.1) | float) * (direction | int) %}
           {% set p = [0, [1, p] | min] | max %}
           {{ [1, [255, (255 * p ** 2.2) | round(0) | int] | min] | max }}
         '';
@@ -131,7 +134,7 @@
             target.entity_id = "light.sebastian_room";
             data = {
               brightness = "{{ new_brightness }}";
-              transition = 0.3;
+              transition = "{{ transition | default(0.3) }}";
             };
           }
         ];
@@ -176,8 +179,11 @@
         ];
       };
 
-      # While a dim key is held: one brightness step every 0.3 s. Stopped by
-      # the switch's `stop` event (see automations); gives up after ~10 s.
+      # While a dim key is held: sweep from dimmest to brightest in about
+      # 5 s, on the same 2.2 gamma curve as short presses: p moves by 0.08
+      # every 0.4 s (the colour sweep's interval), each step fading for 0.4 s.
+      # Stops on the switch's `stop` event (see automations), at either end,
+      # or after ~8 s.
       sebastian_room_dim_hold = {
         alias = "Sebastian's room dim hold";
         mode = "restart";
@@ -185,13 +191,28 @@
         sequence = [
           {
             repeat = {
-              count = 33;
               sequence = [
                 {
                   action = "script.sebastian_room_dim_step";
-                  data.direction = "{{ direction }}";
+                  data = {
+                    direction = "{{ direction }}";
+                    step = 0.08;
+                    transition = 0.4;
+                  };
                 }
-                { delay.milliseconds = 300; }
+                { delay.milliseconds = 400; }
+              ];
+              until = [
+                {
+                  condition = "template";
+                  value_template = ''
+                    {% set b = state_attr('light.sebastian_room', 'brightness') | int(0) %}
+                    {{ repeat.index >= 20
+                       or is_state('light.sebastian_room', 'off')
+                       or ((direction | int) > 0 and b >= 255)
+                       or ((direction | int) < 0 and b <= 1) }}
+                  '';
+                }
               ];
             };
           }
