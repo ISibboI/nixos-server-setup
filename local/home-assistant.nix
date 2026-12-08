@@ -1,4 +1,17 @@
-{ config, pkgs, ... }: {
+{ config, pkgs, ... }:
+let
+  # Feel of Sebastian's light switch, shared by the dim and colour keys.
+  # Holding a key sweeps the whole range in `sweepSeconds`, in steps every
+  # `repeatSeconds`; a short press moves as far as `pressSeconds` of holding.
+  sweepSeconds = 5;
+  pressSeconds = 0.2;
+  repeatSeconds = 0.4;
+  holdFraction = toString (repeatSeconds / sweepSeconds); # of the range per hold step
+  pressFraction = toString (pressSeconds / sweepSeconds); # of the range per short press
+  repeatMs = builtins.floor (repeatSeconds * 1000);
+  # Safety cap for holds: 8 s worth of steps.
+  holdMaxSteps = toString (builtins.ceil (8 / repeatSeconds));
+in {
   imports = [ home-assistant/samus-nightlight-off.nix ];
 
   services.home-assistant.config = {
@@ -108,18 +121,18 @@
 
       # One brightness step for Sebastian's room. `direction` is 1 (brighter)
       # or -1 (dimmer). Steps are even in perceived brightness: the step moves
-      # p = (b/255)^(1/2.2) by `step` (default 0.1), not raw brightness.
-      # `transition` is optional and defaults to 0.3 s.
+      # p = (b/255)^(1/2.2) by `fraction` of its 0..1 range, not raw brightness.
+      # Defaults are a short press (see the `let` at the top of the file).
       sebastian_room_dim_step = {
         alias = "Sebastian's room dim step";
         mode = "queued";
         max = 10;
         fields.direction.description = "1 to brighten, -1 to dim";
-        fields.step.description = "Change in perceived brightness, 0 to 1 (default 0.1)";
+        fields.fraction.description = "Change in perceived brightness, 0 to 1 (default: one short press)";
         fields.transition.description = "Fade time in seconds (default 0.3)";
         variables.new_brightness = ''
           {% set b = state_attr('light.sebastian_room', 'brightness') | int(1) %}
-          {% set p = (b / 255) ** (1 / 2.2) + (step | default(0.1) | float) * (direction | int) %}
+          {% set p = (b / 255) ** (1 / 2.2) + (fraction | default(${pressFraction}) | float) * (direction | int) %}
           {% set p = [0, [1, p] | min] | max %}
           {{ [1, [255, (255 * p ** 2.2) | round(0) | int] | min] | max }}
         '';
@@ -143,22 +156,25 @@
       # One colour-temperature step for Sebastian's room, in mired
       # (1,000,000 / kelvin): perceived colour difference is roughly even in
       # mired, so equal mired steps look equal at warm and cool ends alike.
-      # `delta_mired` > 0 is warmer, < 0 cooler. The result is clamped to the
+      # `direction` is 1 (cooler, fewer mired) or -1 (warmer); the step is
+      # `fraction` of the lamps' range in mired. The result is clamped to the
       # lamps' range and sent as color_temp_kelvin (mired is deprecated in HA).
       # If the lamps are in colour mode (no colour temperature), it starts
-      # from 3500 K. `transition` is optional and defaults to 0.3 s.
+      # from 3500 K. Defaults are a short press (see the `let` at the top).
       sebastian_room_colour_step = {
         alias = "Sebastian's room colour step";
         mode = "queued";
         max = 10;
-        fields.delta_mired.description = "Mired to add: positive is warmer, e.g. 10 or -10";
+        fields.direction.description = "1 for cooler, -1 for warmer";
+        fields.fraction.description = "Share of the colour range in mired, 0 to 1 (default: one short press)";
         fields.transition.description = "Fade time in seconds (default 0.3)";
         variables.new_kelvin = ''
           {% set lo = state_attr('light.sebastian_room', 'min_color_temp_kelvin') | int(2200) %}
           {% set hi = state_attr('light.sebastian_room', 'max_color_temp_kelvin') | int(6500) %}
           {% set k = state_attr('light.sebastian_room', 'color_temp_kelvin') %}
           {% set k = 3500 if k is none else k | int %}
-          {% set m = 1000000 / k + (delta_mired | float) %}
+          {% set step = (1000000 / lo - 1000000 / hi) * (fraction | default(${pressFraction}) | float) %}
+          {% set m = 1000000 / k - step * (direction | int) %}
           {% set m = [1000000 / hi, [1000000 / lo, m] | min] | max %}
           {{ [lo, [hi, (1000000 / m) | round(0) | int] | min] | max }}
         '';
@@ -179,11 +195,10 @@
         ];
       };
 
-      # While a dim key is held: sweep from dimmest to brightest in about
-      # 5 s, on the same 2.2 gamma curve as short presses: p moves by 0.08
-      # every 0.4 s (the colour sweep's interval), each step fading for 0.4 s.
-      # Stops on the switch's `stop` event (see automations), at either end,
-      # or after ~8 s.
+      # While a dim key is held: sweep from dimmest to brightest in
+      # `sweepSeconds`, on the same 2.2 gamma curve as short presses, one step
+      # every `repeatSeconds` that fades for as long. Stops on the switch's
+      # `stop` event (see automations), at either end, or after ~8 s.
       sebastian_room_dim_hold = {
         alias = "Sebastian's room dim hold";
         mode = "restart";
@@ -196,18 +211,18 @@
                   action = "script.sebastian_room_dim_step";
                   data = {
                     direction = "{{ direction }}";
-                    step = 0.08;
-                    transition = 0.4;
+                    fraction = holdFraction;
+                    transition = repeatSeconds;
                   };
                 }
-                { delay.milliseconds = 400; }
+                { delay.milliseconds = repeatMs; }
               ];
               until = [
                 {
                   condition = "template";
                   value_template = ''
                     {% set b = state_attr('light.sebastian_room', 'brightness') | int(0) %}
-                    {{ repeat.index >= 20
+                    {{ repeat.index >= ${holdMaxSteps}
                        or is_state('light.sebastian_room', 'off')
                        or ((direction | int) > 0 and b >= 255)
                        or ((direction | int) < 0 and b <= 1) }}
@@ -220,18 +235,14 @@
       };
 
       # While the colour key is held: sweep linearly in mired across the
-      # lamps' whole range in about 5 s (12.5 steps of 0.4 s, each fading for
-      # 0.4 s so it glides). Stops on the switch's `stop_move_step` event (see
-      # automations), at either end of the range, or after ~8 s.
+      # lamps' whole range in `sweepSeconds`, one step every `repeatSeconds`
+      # that fades for as long so it glides. Stops on the switch's
+      # `stop_move_step` event (see automations), at either end of the range,
+      # or after ~8 s.
       sebastian_room_colour_hold = {
         alias = "Sebastian's room colour hold";
         mode = "restart";
         fields.direction.description = "1 for cooler, -1 for warmer";
-        variables.step_mired = ''
-          {% set lo = state_attr('light.sebastian_room', 'min_color_temp_kelvin') | int(2200) %}
-          {% set hi = state_attr('light.sebastian_room', 'max_color_temp_kelvin') | int(6500) %}
-          {{ (1000000 / lo - 1000000 / hi) / (5 / 0.4) }}
-        '';
         sequence = [
           {
             repeat = {
@@ -239,12 +250,12 @@
                 {
                   action = "script.sebastian_room_colour_step";
                   data = {
-                    # Cooler means fewer mired.
-                    delta_mired = "{{ -(direction | int) * step_mired }}";
-                    transition = 0.4;
+                    direction = "{{ direction }}";
+                    fraction = holdFraction;
+                    transition = repeatSeconds;
                   };
                 }
-                { delay.milliseconds = 400; }
+                { delay.milliseconds = repeatMs; }
               ];
               until = [
                 {
@@ -253,7 +264,7 @@
                     {% set k = state_attr('light.sebastian_room', 'color_temp_kelvin') | int(0) %}
                     {% set lo = state_attr('light.sebastian_room', 'min_color_temp_kelvin') | int(2200) %}
                     {% set hi = state_attr('light.sebastian_room', 'max_color_temp_kelvin') | int(6500) %}
-                    {{ repeat.index >= 20
+                    {{ repeat.index >= ${holdMaxSteps}
                        or ((direction | int) > 0 and k >= hi)
                        or ((direction | int) < 0 and k > 0 and k <= lo) }}
                   '';
@@ -580,8 +591,9 @@
 
       # Colour key, short press. The remote sends absolute presets from its own
       # cycle (e.g. 200, 285, 588 mired) together with a brightness preset. We
-      # ignore the brightness and take one fine 10 mired step towards the
-      # preset's colour temperature instead of jumping to it.
+      # ignore the brightness and take one short-press step (`pressFraction` of
+      # the range in mired) towards the preset's colour temperature instead of
+      # jumping to it.
       {
         alias = "Sebastian's room switch colour step";
         mode = "queued";
@@ -599,11 +611,12 @@
         actions = [
           {
             action = "script.sebastian_room_colour_step";
-            data.delta_mired = ''
+            # Preset has more mired than now: warmer (-1); fewer: cooler (1).
+            data.direction = ''
               {% set preset = trigger.event.data.params.color_temp_mireds %}
               {% set k = state_attr('light.sebastian_room', 'color_temp_kelvin') %}
               {% set m = 1000000 / (3500 if k is none else k | int) %}
-              {{ 10 if preset > m else (-10 if preset < m else 0) }}
+              {{ -1 if preset > m else (1 if preset < m else 0) }}
             '';
           }
         ];
