@@ -13,6 +13,12 @@ let
   repeatMs = builtins.floor (repeatSeconds * 1000);
   # Safety cap for holds: 8 s worth of steps.
   holdMaxSteps = toString (builtins.ceil (8 / repeatSeconds));
+  # Dim holds: the brightness follows the clock rather than the lamps'
+  # reported state (which lags), and on release it is set to where the sweep
+  # had got to. Own setting so it can be tuned apart from colour holds.
+  dimRepeatSeconds = 0.2;
+  dimRepeatMs = builtins.floor (dimRepeatSeconds * 1000);
+  dimHoldMaxSteps = toString (builtins.ceil (8 / dimRepeatSeconds));
 in {
   imports = [ home-assistant/samus-nightlight-off.nix ];
 
@@ -39,6 +45,14 @@ in {
       max = 1000;
       step = 1;
       mode = "box";
+    };
+
+    # Start of the running dim hold on Sebastian's switch, as
+    # "start brightness p|start timestamp|direction", so the release can work
+    # out where the sweep had got to. Empty when no hold is running.
+    input_text.sebastian_room_dim_hold = {
+      name = "Sebastian's room dim hold start";
+      max = 100;
     };
 
     script = {
@@ -209,36 +223,55 @@ in {
       };
 
       # While a dim key is held: sweep from dimmest to brightest in
-      # `sweepSeconds`, on the same 2.2 gamma curve as short presses, one step
-      # every `repeatSeconds` that fades for as long. Stops on the switch's
-      # `stop` event (see automations), at either end, or after ~8 s.
+      # `sweepSeconds`, on the same 2.2 gamma curve as short presses. The
+      # perceived brightness p moves at a steady rate from where it was when
+      # the hold started, computed from the clock, and is sent every
+      # `dimRepeatSeconds`. Stops at either end, when the lights go off, or
+      # after ~8 s; the release automation stops it on the switch's `stop`
+      # event and sets the brightness the sweep had reached at that moment.
       sebastian_room_dim_hold = {
         alias = "Sebastian's room dim hold";
         mode = "restart";
         fields.direction.description = "1 to brighten, -1 to dim";
         sequence = [
           {
+            variables = {
+              p0 = "{{ ((state_attr('light.sebastian_room', 'brightness') | int(1)) / 255) ** (1 / 2.2) }}";
+              start = "{{ as_timestamp(now()) }}";
+            };
+          }
+          { variables.p = "{{ p0 }}"; }
+          {
+            action = "input_text.set_value";
+            target.entity_id = "input_text.sebastian_room_dim_hold";
+            data.value = "{{ p0 }}|{{ start }}|{{ direction | int }}";
+          }
+          {
             repeat = {
               sequence = [
+                { delay.milliseconds = dimRepeatMs; }
                 {
-                  action = "script.sebastian_room_dim_step";
+                  variables.p = ''
+                    {% set p = p0 + (direction | int) * (as_timestamp(now()) - start) / ${toString sweepSeconds} %}
+                    {{ [0, [1, p] | min] | max }}
+                  '';
+                }
+                {
+                  action = "light.turn_on";
+                  target.entity_id = "light.sebastian_room";
                   data = {
-                    direction = "{{ direction }}";
-                    fraction = holdFraction;
-                    transition = repeatSeconds;
+                    brightness = "{{ [1, (255 * p ** 2.2) | round(0) | int] | max }}";
+                    transition = dimRepeatSeconds;
                   };
                 }
-                { delay.milliseconds = repeatMs; }
               ];
               until = [
                 {
                   condition = "template";
                   value_template = ''
-                    {% set b = state_attr('light.sebastian_room', 'brightness') | int(0) %}
-                    {{ repeat.index >= ${holdMaxSteps}
+                    {{ repeat.index >= ${dimHoldMaxSteps}
                        or is_state('light.sebastian_room', 'off')
-                       or ((direction | int) > 0 and b >= 255)
-                       or ((direction | int) < 0 and b <= 1) }}
+                       or p <= 0 or p >= 1 }}
                   '';
                 }
               ];
@@ -583,7 +616,7 @@ in {
         ];
       }
 
-      # Dim key released.
+      # Dim key released: stop the sweep and set the brightness it had reached.
       {
         alias = "Sebastian's room switch dim release";
         mode = "single";
@@ -598,6 +631,27 @@ in {
           {
             action = "script.turn_off";
             target.entity_id = "script.sebastian_room_dim_hold";
+          }
+          { variables.hold = "{{ states('input_text.sebastian_room_dim_hold') }}"; }
+          {
+            action = "input_text.set_value";
+            target.entity_id = "input_text.sebastian_room_dim_hold";
+            data.value = "";
+          }
+          {
+            condition = "template";
+            value_template = "{{ (hold | string).count('|') == 2 and is_state('light.sebastian_room', 'on') }}";
+          }
+          # Where the sweep was at the moment of release.
+          {
+            action = "light.turn_on";
+            target.entity_id = "light.sebastian_room";
+            data.brightness = ''
+              {% set h = (hold | string).split('|') %}
+              {% set p = h[0] | float + (h[2] | int) * (as_timestamp(now()) - h[1] | float) / ${toString sweepSeconds} %}
+              {% set p = [0, [1, p] | min] | max %}
+              {{ [1, (255 * p ** 2.2) | round(0) | int] | max }}
+            '';
           }
         ];
       }
