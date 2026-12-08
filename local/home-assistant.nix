@@ -15,6 +15,94 @@
       }
     ];
 
+    script = {
+      # Sunrise for Samu's lights: fades from off through deep orange (1000 K)
+      # to full brightness at 5000 K. Each step is sent at the start of its
+      # interval and fades for the whole interval, so the first step fades up
+      # from off and the last fade ends exactly `duration` seconds after start.
+      # Brightness follows a power curve (dim for longer, as the eye perceives
+      # it); colour temperature rises by an even ratio per step, so it doesn't
+      # linger in deep red or rush through the warm tones. Stops when someone
+      # switches the lights off or changes their brightness.
+      samu_sunrise = {
+        alias = "Samu's sunrise";
+        icon = "mdi:weather-sunset-up";
+        mode = "single";
+        variables = {
+          target = "light.samu_s_lights";
+          duration = 1800;
+          steps = 30;
+          start_kelvin = 1000;
+          end_kelvin = 5000;
+          end_brightness = 255;
+          gamma = 2.2;
+        };
+        sequence = [
+          {
+            # Separate step: Nix sorts attribute names, and these need the
+            # variables above to exist already.
+            variables = {
+              step_seconds = "{{ duration / steps }}";
+              start_ts = "{{ as_timestamp(now()) }}";
+            };
+          }
+          {
+            repeat = {
+              count = "{{ steps }}";
+              sequence = [
+                {
+                  variables = {
+                    i = "{{ repeat.index }}";
+                    step_brightness = "{{ [1, (end_brightness * (repeat.index / steps) ** gamma) | round(0) | int] | max }}";
+                    prev_brightness = "{{ [1, (end_brightness * ((repeat.index - 1) / steps) ** gamma) | round(0) | int] | max }}";
+                    step_kelvin = "{{ (start_kelvin * (end_kelvin / start_kelvin) ** (repeat.index / steps)) | round(0) | int }}";
+                  };
+                }
+                {
+                  "if" = [
+                    {
+                      condition = "template";
+                      value_template = ''
+                        {% set b = state_attr(target, 'brightness') %}
+                        {{ i > 1 and (is_state(target, 'off') or b is none or (b | int - prev_brightness) | abs > 5) }}
+                      '';
+                    }
+                  ];
+                  "then" = [
+                    { stop = "Lights were changed by hand during the sunrise."; }
+                  ];
+                }
+                {
+                  action = "light.turn_on";
+                  target.entity_id = "{{ target }}";
+                  data = {
+                    brightness = "{{ step_brightness }}";
+                    color_temp_kelvin = "{{ step_kelvin }}";
+                    transition = "{{ step_seconds }}";
+                  };
+                }
+                {
+                  # Wait until this step's fade ends, measured from the start so
+                  # small delays don't add up. Not after the last step.
+                  "if" = [
+                    {
+                      condition = "template";
+                      value_template = "{{ i < steps }}";
+                    }
+                  ];
+                  "then" = [
+                    {
+                      delay.seconds = "{{ [start_ts + i * step_seconds - as_timestamp(now()), 0] | max | round(3) }}";
+                    }
+                  ];
+                }
+              ];
+            };
+          }
+        ];
+      };
+    };
+
     "automation manual" = [
       ###############
       ### Bedroom ###
@@ -100,12 +188,13 @@
       ### Samu's Room ###
       ###################
       {
-        alias = "Samu's room morning on 0";
+        alias = "Samu's room sunrise";
+        description = "Starts the 30-minute sunrise so it ends at full brightness at 07:00.";
         mode = "single";
         triggers = [
           {
             trigger = "time";
-            at = "06:43:00";
+            at = "06:30:00";
           }
         ];
         conditions = [
@@ -118,321 +207,8 @@
         ];
         actions = [
           {
-            action = "light.turn_on";
-            target.entity_id = "light.samu_s_lights";
-            data = {
-              brightness = 3;
-              color_temp_kelvin = 2000;
-            };
-          }
-        ];
-      }
-
-      {
-        alias = "Samu's room morning on 1";
-        mode = "single";
-        triggers = [
-          {
-            trigger = "time";
-            at = "06:45:00";
-          }
-        ];
-        conditions = [
-          {
-            condition = "state";
-            entity_id = "light.samu_s_lights";
-            state = "off";
-            for = { hours = 0; minutes = 1; seconds = 0; };
-          }
-        ];
-        actions = [
-          {
-            action = "light.turn_on";
-            target.entity_id = "light.samu_s_lights";
-            data = {
-              brightness = 3;
-              color_temp_kelvin = 2000;
-            };
-          }
-        ];
-      }
-
-      {
-        alias = "Samu's room morning on 2";
-        mode = "single";
-        triggers = [
-          {
-            trigger = "time";
-            at = "06:47:00";
-          }
-        ];
-        conditions = [
-          {
-            condition = "numeric_state";
-            entity_id = "light.samu_s_lights";
-            attribute = "brightness";
-            below = 4;
-          }
-          {
-            condition = "state";
-            entity_id = "light.samu_s_lights";
-            state = "on";
-          }
-        ];
-        actions = [
-          {
-            action = "light.turn_on";
-            target.entity_id = "light.samu_s_lights";
-            data = {
-              brightness = 4;
-              transition = 60;
-              color_temp_kelvin = 2300;
-            };
-          }
-        ];
-      }
-
-      {
-        alias = "Samu's room morning on 3";
-        mode = "single";
-        triggers = [
-          {
-            trigger = "time";
-            at = "06:49:00";
-          }
-        ];
-        conditions = [
-          {
-            condition = "numeric_state";
-            entity_id = "light.samu_s_lights";
-            attribute = "brightness";
-            below = 6;
-          }
-          {
-            condition = "state";
-            entity_id = "light.samu_s_lights";
-            state = "on";
-          }
-        ];
-        actions = [
-          {
-            action = "light.turn_on";
-            target.entity_id = "light.samu_s_lights";
-            data = {
-              brightness = 6;
-              transition = 60;
-              color_temp_kelvin = 3000;
-            };
-          }
-        ];
-      }
-
-      {
-        alias = "Samu's room morning on 4";
-        mode = "single";
-        triggers = [
-          {
-            trigger = "time";
-            at = "06:51:00";
-          }
-        ];
-        conditions = [
-          {
-            condition = "numeric_state";
-            entity_id = "light.samu_s_lights";
-            attribute = "brightness";
-            below = 10;
-          }
-          {
-            condition = "state";
-            entity_id = "light.samu_s_lights";
-            state = "on";
-          }
-        ];
-        actions = [
-          {
-            action = "light.turn_on";
-            target.entity_id = "light.samu_s_lights";
-            data = {
-              brightness = 10;
-              transition = 60;
-              color_temp_kelvin = 4000;
-            };
-          }
-        ];
-      }
-
-      {
-        alias = "Samu's room morning on 5";
-        mode = "single";
-        triggers = [
-          {
-            trigger = "time";
-            at = "06:53:00";
-          }
-        ];
-        conditions = [
-          {
-            condition = "numeric_state";
-            entity_id = "light.samu_s_lights";
-            attribute = "brightness";
-            below = 20;
-          }
-          {
-            condition = "state";
-            entity_id = "light.samu_s_lights";
-            state = "on";
-          }
-        ];
-        actions = [
-          {
-            action = "light.turn_on";
-            target.entity_id = "light.samu_s_lights";
-            data = {
-              brightness = 20;
-              transition = 60;
-              color_temp_kelvin = 4500;
-            };
-          }
-        ];
-      }
-
-      {
-        alias = "Samu's room morning on 6";
-        mode = "single";
-        triggers = [
-          {
-            trigger = "time";
-            at = "06:55:00";
-          }
-        ];
-        conditions = [
-          {
-            condition = "numeric_state";
-            entity_id = "light.samu_s_lights";
-            attribute = "brightness";
-            below = 40;
-          }
-          {
-            condition = "state";
-            entity_id = "light.samu_s_lights";
-            state = "on";
-          }
-        ];
-        actions = [
-          {
-            action = "light.turn_on";
-            target.entity_id = "light.samu_s_lights";
-            data = {
-              brightness = 40;
-              transition = 60;
-              color_temp_kelvin = 4500;
-            };
-          }
-        ];
-      }
-
-      {
-        alias = "Samu's room morning on 7";
-        mode = "single";
-        triggers = [
-          {
-            trigger = "time";
-            at = "06:57:00";
-          }
-        ];
-        conditions = [
-          {
-            condition = "numeric_state";
-            entity_id = "light.samu_s_lights";
-            attribute = "brightness";
-            below = 80;
-          }
-          {
-            condition = "state";
-            entity_id = "light.samu_s_lights";
-            state = "on";
-          }
-        ];
-        actions = [
-          {
-            action = "light.turn_on";
-            target.entity_id = "light.samu_s_lights";
-            data = {
-              brightness = 80;
-              transition = 60;
-              color_temp_kelvin = 4500;
-            };
-          }
-        ];
-      }
-
-      {
-        alias = "Samu's room morning on 8";
-        mode = "single";
-        triggers = [
-          {
-            trigger = "time";
-            at = "06:59:00";
-          }
-        ];
-        conditions = [
-          {
-            condition = "numeric_state";
-            entity_id = "light.samu_s_lights";
-            attribute = "brightness";
-            below = 160;
-          }
-          {
-            condition = "state";
-            entity_id = "light.samu_s_lights";
-            state = "on";
-          }
-        ];
-        actions = [
-          {
-            action = "light.turn_on";
-            target.entity_id = "light.samu_s_lights";
-            data = {
-              brightness = 160;
-              transition = 60;
-              color_temp_kelvin = 4500;
-            };
-          }
-        ];
-      }
-
-      {
-        alias = "Samu's room morning on 9";
-        mode = "single";
-        triggers = [
-          {
-            trigger = "time";
-            at = "07:00:00";
-          }
-        ];
-        conditions = [
-          {
-            condition = "numeric_state";
-            entity_id = "light.samu_s_lights";
-            attribute = "brightness";
-            below = 255;
-          }
-          {
-            condition = "state";
-            entity_id = "light.samu_s_lights";
-            state = "on";
-          }
-        ];
-        actions = [
-          {
-            action = "light.turn_on";
-            target.entity_id = "light.samu_s_lights";
-            data = {
-              brightness = 255;
-              transition = 60;
-              color_temp_kelvin = 4500;
-            };
+            action = "script.turn_on";
+            target.entity_id = "script.samu_sunrise";
           }
         ];
       }
