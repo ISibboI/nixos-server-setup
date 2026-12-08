@@ -5,6 +5,16 @@
     "automation ui" = "!include automations.yaml";
     "scene ui" = "!include scenes.yaml";
 
+    # Both lamps in Samu's room, controlled as one.
+    light = [
+      {
+        platform = "group";
+        name = "Samu's lights";
+        unique_id = "samu_s_lights";
+        entities = [ "light.samu" "light.samu_star" ];
+      }
+    ];
+
     "automation manual" = [
       ###############
       ### Bedroom ###
@@ -101,7 +111,7 @@
         conditions = [
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "off";
             for = { hours = 0; minutes = 1; seconds = 0; };
           }
@@ -109,7 +119,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 3;
               color_temp_kelvin = 2000;
@@ -130,7 +140,7 @@
         conditions = [
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "off";
             for = { hours = 0; minutes = 1; seconds = 0; };
           }
@@ -138,7 +148,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 3;
               color_temp_kelvin = 2000;
@@ -159,20 +169,20 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 4;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
         ];
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 4;
               transition = 60;
@@ -194,20 +204,20 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 6;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
         ];
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 6;
               transition = 60;
@@ -229,20 +239,20 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 10;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
         ];
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 10;
               transition = 60;
@@ -264,20 +274,20 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 20;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
         ];
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 20;
               transition = 60;
@@ -299,20 +309,20 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 40;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
         ];
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 40;
               transition = 60;
@@ -334,20 +344,20 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 80;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
         ];
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 80;
               transition = 60;
@@ -369,20 +379,20 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 160;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
         ];
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 160;
               transition = 60;
@@ -404,20 +414,20 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 255;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
         ];
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 255;
               transition = 60;
@@ -439,7 +449,7 @@
         actions = [
           {
             action = "light.turn_off";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
           }
         ];
       }
@@ -456,7 +466,7 @@
         conditions = [
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "off";
             for = { hours = 0; minutes = 1; seconds = 0; };
           }
@@ -464,7 +474,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 255;
               transition = 2;

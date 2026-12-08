@@ -13,18 +13,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 152;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -32,7 +32,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 152;
               transition = 23;
@@ -53,18 +53,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 151;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -72,7 +72,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 151;
               transition = 23;
@@ -93,18 +93,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 150;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -112,7 +112,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 150;
               transition = 23;
@@ -133,18 +133,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 149;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -152,7 +152,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 149;
               transition = 23;
@@ -173,18 +173,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 148;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -192,7 +192,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 148;
               transition = 23;
@@ -213,18 +213,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 147;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -232,7 +232,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 147;
               transition = 23;
@@ -253,18 +253,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 146;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -272,7 +272,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 146;
               transition = 23;
@@ -293,18 +293,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 145;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -312,7 +312,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 145;
               transition = 23;
@@ -333,18 +333,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 144;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -352,7 +352,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 144;
               transition = 23;
@@ -373,18 +373,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 143;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -392,7 +392,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 143;
               transition = 23;
@@ -413,18 +413,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 142;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -432,7 +432,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 142;
               transition = 23;
@@ -453,18 +453,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 141;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -472,7 +472,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 141;
               transition = 23;
@@ -493,18 +493,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 140;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -512,7 +512,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 140;
               transition = 23;
@@ -533,18 +533,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 139;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -552,7 +552,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 139;
               transition = 23;
@@ -573,18 +573,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 138;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -592,7 +592,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 138;
               transition = 23;
@@ -613,18 +613,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 137;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -632,7 +632,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 137;
               transition = 23;
@@ -653,18 +653,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 136;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -672,7 +672,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 136;
               transition = 23;
@@ -693,18 +693,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 135;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -712,7 +712,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 135;
               transition = 23;
@@ -733,18 +733,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 134;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -752,7 +752,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 134;
               transition = 23;
@@ -773,18 +773,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 133;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -792,7 +792,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 133;
               transition = 23;
@@ -813,18 +813,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 132;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -832,7 +832,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 132;
               transition = 23;
@@ -853,18 +853,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 131;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -872,7 +872,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 131;
               transition = 23;
@@ -893,18 +893,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 130;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -912,7 +912,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 130;
               transition = 23;
@@ -933,18 +933,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 129;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -952,7 +952,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 129;
               transition = 23;
@@ -973,18 +973,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 128;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -992,7 +992,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 128;
               transition = 23;
@@ -1013,18 +1013,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 127;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1032,7 +1032,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 127;
               transition = 23;
@@ -1053,18 +1053,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 126;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1072,7 +1072,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 126;
               transition = 23;
@@ -1093,18 +1093,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 125;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1112,7 +1112,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 125;
               transition = 23;
@@ -1133,18 +1133,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 124;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1152,7 +1152,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 124;
               transition = 23;
@@ -1173,18 +1173,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 123;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1192,7 +1192,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 123;
               transition = 23;
@@ -1213,18 +1213,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 122;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1232,7 +1232,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 122;
               transition = 23;
@@ -1253,18 +1253,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 121;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1272,7 +1272,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 121;
               transition = 23;
@@ -1293,18 +1293,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 120;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1312,7 +1312,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 120;
               transition = 23;
@@ -1333,18 +1333,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 119;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1352,7 +1352,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 119;
               transition = 23;
@@ -1373,18 +1373,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 118;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1392,7 +1392,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 118;
               transition = 23;
@@ -1413,18 +1413,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 117;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1432,7 +1432,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 117;
               transition = 23;
@@ -1453,18 +1453,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 116;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1472,7 +1472,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 116;
               transition = 23;
@@ -1493,18 +1493,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 115;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1512,7 +1512,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 115;
               transition = 23;
@@ -1533,18 +1533,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 114;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1552,7 +1552,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 114;
               transition = 23;
@@ -1573,18 +1573,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 113;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1592,7 +1592,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 113;
               transition = 23;
@@ -1613,18 +1613,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 112;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1632,7 +1632,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 112;
               transition = 23;
@@ -1653,18 +1653,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 111;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1672,7 +1672,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 111;
               transition = 23;
@@ -1693,18 +1693,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 110;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1712,7 +1712,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 110;
               transition = 23;
@@ -1733,18 +1733,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 109;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1752,7 +1752,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 109;
               transition = 23;
@@ -1773,18 +1773,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 108;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1792,7 +1792,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 108;
               transition = 23;
@@ -1813,18 +1813,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 107;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1832,7 +1832,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 107;
               transition = 23;
@@ -1853,18 +1853,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 106;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1872,7 +1872,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 106;
               transition = 23;
@@ -1893,18 +1893,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 105;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1912,7 +1912,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 105;
               transition = 23;
@@ -1933,18 +1933,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 104;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1952,7 +1952,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 104;
               transition = 23;
@@ -1973,18 +1973,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 103;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -1992,7 +1992,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 103;
               transition = 23;
@@ -2013,18 +2013,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 102;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2032,7 +2032,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 102;
               transition = 23;
@@ -2053,18 +2053,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 101;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2072,7 +2072,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 101;
               transition = 23;
@@ -2093,18 +2093,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 100;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2112,7 +2112,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 100;
               transition = 23;
@@ -2133,18 +2133,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 99;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2152,7 +2152,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 99;
               transition = 23;
@@ -2173,18 +2173,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 98;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2192,7 +2192,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 98;
               transition = 23;
@@ -2213,18 +2213,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 97;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2232,7 +2232,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 97;
               transition = 23;
@@ -2253,18 +2253,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 96;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2272,7 +2272,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 96;
               transition = 23;
@@ -2293,18 +2293,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 95;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2312,7 +2312,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 95;
               transition = 23;
@@ -2333,18 +2333,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 94;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2352,7 +2352,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 94;
               transition = 23;
@@ -2373,18 +2373,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 93;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2392,7 +2392,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 93;
               transition = 23;
@@ -2413,18 +2413,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 92;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2432,7 +2432,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 92;
               transition = 23;
@@ -2453,18 +2453,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 91;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2472,7 +2472,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 91;
               transition = 23;
@@ -2493,18 +2493,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 90;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2512,7 +2512,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 90;
               transition = 23;
@@ -2533,18 +2533,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 89;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2552,7 +2552,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 89;
               transition = 23;
@@ -2573,18 +2573,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 88;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2592,7 +2592,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 88;
               transition = 23;
@@ -2613,18 +2613,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 87;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2632,7 +2632,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 87;
               transition = 23;
@@ -2653,18 +2653,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 86;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2672,7 +2672,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 86;
               transition = 23;
@@ -2693,18 +2693,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 85;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2712,7 +2712,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 85;
               transition = 23;
@@ -2733,18 +2733,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 84;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2752,7 +2752,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 84;
               transition = 23;
@@ -2773,18 +2773,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 83;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2792,7 +2792,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 83;
               transition = 23;
@@ -2813,18 +2813,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 82;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2832,7 +2832,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 82;
               transition = 23;
@@ -2853,18 +2853,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 81;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2872,7 +2872,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 81;
               transition = 23;
@@ -2893,18 +2893,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 80;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2912,7 +2912,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 80;
               transition = 23;
@@ -2933,18 +2933,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 79;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2952,7 +2952,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 79;
               transition = 23;
@@ -2973,18 +2973,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 78;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -2992,7 +2992,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 78;
               transition = 23;
@@ -3013,18 +3013,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 77;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3032,7 +3032,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 77;
               transition = 23;
@@ -3053,18 +3053,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 76;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3072,7 +3072,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 76;
               transition = 23;
@@ -3093,18 +3093,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 75;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3112,7 +3112,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 75;
               transition = 23;
@@ -3133,18 +3133,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 74;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3152,7 +3152,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 74;
               transition = 23;
@@ -3173,18 +3173,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 73;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3192,7 +3192,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 73;
               transition = 23;
@@ -3213,18 +3213,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 72;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3232,7 +3232,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 72;
               transition = 23;
@@ -3253,18 +3253,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 71;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3272,7 +3272,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 71;
               transition = 23;
@@ -3293,18 +3293,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 70;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3312,7 +3312,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 70;
               transition = 23;
@@ -3333,18 +3333,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 69;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3352,7 +3352,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 69;
               transition = 23;
@@ -3373,18 +3373,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 68;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3392,7 +3392,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 68;
               transition = 23;
@@ -3413,18 +3413,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 67;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3432,7 +3432,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 67;
               transition = 23;
@@ -3453,18 +3453,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 66;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3472,7 +3472,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 66;
               transition = 23;
@@ -3493,18 +3493,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 65;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3512,7 +3512,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 65;
               transition = 23;
@@ -3533,18 +3533,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 64;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3552,7 +3552,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 64;
               transition = 23;
@@ -3573,18 +3573,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 63;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3592,7 +3592,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 63;
               transition = 23;
@@ -3613,18 +3613,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 62;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3632,7 +3632,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 62;
               transition = 23;
@@ -3653,18 +3653,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 61;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3672,7 +3672,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 61;
               transition = 23;
@@ -3693,18 +3693,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 60;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3712,7 +3712,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 60;
               transition = 23;
@@ -3733,18 +3733,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 59;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3752,7 +3752,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 59;
               transition = 23;
@@ -3773,18 +3773,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 58;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3792,7 +3792,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 58;
               transition = 23;
@@ -3813,18 +3813,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 57;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3832,7 +3832,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 57;
               transition = 23;
@@ -3853,18 +3853,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 56;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3872,7 +3872,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 56;
               transition = 23;
@@ -3893,18 +3893,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 55;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3912,7 +3912,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 55;
               transition = 23;
@@ -3933,18 +3933,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 54;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3952,7 +3952,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 54;
               transition = 23;
@@ -3973,18 +3973,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 53;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -3992,7 +3992,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 53;
               transition = 23;
@@ -4013,18 +4013,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 52;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4032,7 +4032,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 52;
               transition = 23;
@@ -4053,18 +4053,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 51;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4072,7 +4072,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 51;
               transition = 23;
@@ -4093,18 +4093,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 50;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4112,7 +4112,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 50;
               transition = 23;
@@ -4133,18 +4133,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 49;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4152,7 +4152,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 49;
               transition = 23;
@@ -4173,18 +4173,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 48;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4192,7 +4192,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 48;
               transition = 23;
@@ -4213,18 +4213,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 47;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4232,7 +4232,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 47;
               transition = 23;
@@ -4253,18 +4253,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 46;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4272,7 +4272,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 46;
               transition = 23;
@@ -4293,18 +4293,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 45;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4312,7 +4312,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 45;
               transition = 23;
@@ -4333,18 +4333,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 44;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4352,7 +4352,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 44;
               transition = 23;
@@ -4373,18 +4373,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 43;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4392,7 +4392,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 43;
               transition = 23;
@@ -4413,18 +4413,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 42;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4432,7 +4432,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 42;
               transition = 23;
@@ -4453,18 +4453,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 41;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4472,7 +4472,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 41;
               transition = 23;
@@ -4493,18 +4493,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 40;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4512,7 +4512,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 40;
               transition = 23;
@@ -4533,18 +4533,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 39;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4552,7 +4552,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 39;
               transition = 23;
@@ -4573,18 +4573,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 38;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4592,7 +4592,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 38;
               transition = 23;
@@ -4613,18 +4613,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 37;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4632,7 +4632,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 37;
               transition = 23;
@@ -4653,18 +4653,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 36;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4672,7 +4672,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 36;
               transition = 23;
@@ -4693,18 +4693,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 35;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4712,7 +4712,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 35;
               transition = 23;
@@ -4733,18 +4733,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 34;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4752,7 +4752,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 34;
               transition = 23;
@@ -4773,18 +4773,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 33;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4792,7 +4792,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 33;
               transition = 23;
@@ -4813,18 +4813,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 32;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4832,7 +4832,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 32;
               transition = 23;
@@ -4853,18 +4853,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 31;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4872,7 +4872,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 31;
               transition = 23;
@@ -4893,18 +4893,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 30;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4912,7 +4912,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 30;
               transition = 23;
@@ -4933,18 +4933,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 29;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4952,7 +4952,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 29;
               transition = 23;
@@ -4973,18 +4973,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 28;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -4992,7 +4992,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 28;
               transition = 23;
@@ -5013,18 +5013,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 27;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5032,7 +5032,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 27;
               transition = 23;
@@ -5053,18 +5053,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 26;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5072,7 +5072,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 26;
               transition = 23;
@@ -5093,18 +5093,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 25;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5112,7 +5112,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 25;
               transition = 23;
@@ -5133,18 +5133,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 24;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5152,7 +5152,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 24;
               transition = 23;
@@ -5173,18 +5173,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 23;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5192,7 +5192,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 23;
               transition = 23;
@@ -5213,18 +5213,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 22;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5232,7 +5232,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 22;
               transition = 23;
@@ -5253,18 +5253,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 21;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5272,7 +5272,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 21;
               transition = 23;
@@ -5293,18 +5293,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 20;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5312,7 +5312,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 20;
               transition = 23;
@@ -5333,18 +5333,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 19;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5352,7 +5352,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 19;
               transition = 23;
@@ -5373,18 +5373,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 18;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5392,7 +5392,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 18;
               transition = 23;
@@ -5413,18 +5413,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 17;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5432,7 +5432,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 17;
               transition = 23;
@@ -5453,18 +5453,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 16;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5472,7 +5472,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 16;
               transition = 23;
@@ -5493,18 +5493,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 15;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5512,7 +5512,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 15;
               transition = 23;
@@ -5533,18 +5533,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 14;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5552,7 +5552,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 14;
               transition = 23;
@@ -5573,18 +5573,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 13;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5592,7 +5592,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 13;
               transition = 23;
@@ -5613,18 +5613,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 12;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5632,7 +5632,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 12;
               transition = 23;
@@ -5653,18 +5653,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 11;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5672,7 +5672,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 11;
               transition = 23;
@@ -5693,18 +5693,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 10;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5712,7 +5712,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 10;
               transition = 23;
@@ -5733,18 +5733,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 9;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5752,7 +5752,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 9;
               transition = 23;
@@ -5773,18 +5773,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 8;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5792,7 +5792,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 8;
               transition = 23;
@@ -5813,18 +5813,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 7;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5832,7 +5832,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 7;
               transition = 23;
@@ -5853,18 +5853,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 6;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5872,7 +5872,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 6;
               transition = 23;
@@ -5893,18 +5893,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 5;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5912,7 +5912,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 5;
               transition = 23;
@@ -5933,18 +5933,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 4;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5952,7 +5952,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 4;
               transition = 23;
@@ -5973,18 +5973,18 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             above = 3;
           }
           {
             condition = "state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             state = "on";
           }
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -5992,7 +5992,7 @@
         actions = [
           {
             action = "light.turn_on";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               brightness = 3;
               transition = 23;
@@ -6013,7 +6013,7 @@
         conditions = [
           {
             condition = "numeric_state";
-            entity_id = "light.samu";
+            entity_id = "light.samu_s_lights";
             attribute = "brightness";
             below = 200;
           }
@@ -6021,7 +6021,7 @@
         actions = [
           {
             action = "light.turn_off";
-            target.entity_id = "light.samu";
+            target.entity_id = "light.samu_s_lights";
             data = {
               transition = 5;
             };
