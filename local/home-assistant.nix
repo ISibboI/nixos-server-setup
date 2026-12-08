@@ -30,6 +30,17 @@ in {
       }
     ];
 
+    # Last colour preset (mired) sent by Sebastian's switch. Its two colour
+    # arrows step through the same preset cycle in opposite directions, so the
+    # direction of a press is only visible relative to the previous preset.
+    input_number.sebastian_switch_colour_preset = {
+      name = "Sebastian's switch last colour preset";
+      min = 0;
+      max = 1000;
+      step = 1;
+      mode = "box";
+    };
+
     script = {
       # Sunrise for Samu's lights: fades from off through deep orange (1000 K)
       # to full brightness at 5000 K. Each step is sent at the start of its
@@ -591,11 +602,14 @@ in {
         ];
       }
 
-      # Colour key, short press. The remote sends absolute presets from its own
-      # cycle (e.g. 200, 285, 588 mired) together with a brightness preset. We
-      # ignore the brightness and take one short-press step (`pressFraction` of
-      # the range in mired) towards the preset's colour temperature instead of
-      # jumping to it.
+      # Colour arrows, short press. Both arrows send absolute presets from the
+      # remote's own cycle 200 → 285 → 370 → 454 → 588 mired (wrapping around),
+      # together with a brightness preset: one arrow steps up the cycle, the
+      # other down. The direction is read from the previous preset: one step up
+      # the cycle is warmer, one step down is cooler. We ignore the presets'
+      # values and take one short-press step (`pressFraction` of the range in
+      # mired) in that direction. The preset is recorded even while the lights
+      # are off, because the remote advances its cycle regardless.
       {
         alias = "Sebastian's room switch colour step";
         mode = "queued";
@@ -607,19 +621,37 @@ in {
             event_data = { device_ieee = "84:ba:20:ff:fe:34:c0:be"; command = "move_to_color_temp"; };
           }
         ];
-        conditions = [
-          { condition = "state"; entity_id = "light.sebastian_room"; state = "on"; }
-        ];
         actions = [
           {
-            action = "script.sebastian_room_colour_step";
-            # Preset has more mired than now: warmer (-1); fewer: cooler (1).
-            data.direction = ''
-              {% set preset = trigger.event.data.params.color_temp_mireds %}
-              {% set k = state_attr('light.sebastian_room', 'color_temp_kelvin') %}
-              {% set m = 1000000 / (3500 if k is none else k | int) %}
-              {{ -1 if preset > m else (1 if preset < m else 0) }}
+            variables = {
+              cycle = [ 200 285 370 454 588 ];
+              preset = "{{ trigger.event.data.params.color_temp_mireds | int }}";
+              previous = "{{ states('input_number.sebastian_switch_colour_preset') | float(0) | int }}";
+            };
+          }
+          {
+            # 1 = one step up the cycle (warmer, more mired): direction -1.
+            # 4 = one step down (cooler): direction 1. Anything else (first
+            # press, unknown preset, missed press): no step.
+            variables.direction = ''
+              {% if preset in cycle and previous in cycle %}
+                {% set d = (cycle.index(preset) - cycle.index(previous)) % (cycle | length) %}
+                {{ -1 if d == 1 else (1 if d == (cycle | length) - 1 else 0) }}
+              {% else %}0{% endif %}
             '';
+          }
+          {
+            action = "input_number.set_value";
+            target.entity_id = "input_number.sebastian_switch_colour_preset";
+            data.value = "{{ preset }}";
+          }
+          {
+            condition = "template";
+            value_template = "{{ direction != 0 and is_state('light.sebastian_room', 'on') }}";
+          }
+          {
+            action = "script.sebastian_room_colour_step";
+            data.direction = "{{ direction }}";
           }
         ];
       }
