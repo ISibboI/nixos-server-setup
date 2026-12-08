@@ -633,8 +633,13 @@ in {
             # 1 = one step up the cycle (warmer, more mired): direction -1.
             # 4 = one step down (cooler): direction 1. Anything else (first
             # press, unknown preset, missed press): no step.
+            # After a hold (or right after pairing) the remote restarts its
+            # cycle: the warmer arrow sends 200 first, the cooler arrow 588.
+            # A hold records 0 for this.
             variables.direction = ''
-              {% if preset in cycle and previous in cycle %}
+              {% if previous == 0 %}
+                {{ -1 if preset == cycle | first else (1 if preset == cycle | last else 0) }}
+              {% elif preset in cycle and previous in cycle %}
                 {% set d = (cycle.index(preset) - cycle.index(previous)) % (cycle | length) %}
                 {{ -1 if d == 1 else (1 if d == (cycle | length) - 1 else 0) }}
               {% else %}0{% endif %}
@@ -658,7 +663,9 @@ in {
 
       # Colour key, hold (`enhanced_move_hue`, move_mode 1 or 3, until
       # `stop_move_step`). Mode 1 makes it cooler, mode 3 warmer. Swap the
-      # signs if the directions feel backwards.
+      # signs if the directions feel backwards. A hold also restarts the
+      # remote's preset cycle, so the last preset is reset to 0 (see the
+      # short-press automation above), even while the lights are off.
       {
         alias = "Sebastian's room switch colour hold";
         mode = "restart";
@@ -669,10 +676,17 @@ in {
             event_data = { device_ieee = "84:ba:20:ff:fe:34:c0:be"; command = "enhanced_move_hue"; };
           }
         ];
-        conditions = [
-          { condition = "state"; entity_id = "light.sebastian_room"; state = "on"; }
-        ];
         actions = [
+          {
+            action = "input_number.set_value";
+            target.entity_id = "input_number.sebastian_switch_colour_preset";
+            data.value = 0;
+          }
+          {
+            condition = "state";
+            entity_id = "light.sebastian_room";
+            state = "on";
+          }
           {
             action = "script.turn_on";
             target.entity_id = "script.sebastian_room_colour_hold";
