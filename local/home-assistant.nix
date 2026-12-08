@@ -101,6 +101,141 @@
           }
         ];
       };
+
+      ########################
+      ### Sebastian's room ###
+      ########################
+
+      # One brightness step for Sebastian's room. `direction` is 1 (brighter)
+      # or -1 (dimmer). Steps are even in perceived brightness: the step is
+      # 0.1 in p = (b/255)^(1/2.2), not in raw brightness.
+      sebastian_room_dim_step = {
+        alias = "Sebastian's room dim step";
+        mode = "queued";
+        max = 10;
+        fields.direction.description = "1 to brighten, -1 to dim";
+        variables.new_brightness = ''
+          {% set b = state_attr('light.sebastian_room', 'brightness') | int(1) %}
+          {% set p = (b / 255) ** (1 / 2.2) + 0.1 * (direction | int) %}
+          {% set p = [0, [1, p] | min] | max %}
+          {{ [1, [255, (255 * p ** 2.2) | round(0) | int] | min] | max }}
+        '';
+        sequence = [
+          {
+            condition = "state";
+            entity_id = "light.sebastian_room";
+            state = "on";
+          }
+          {
+            action = "light.turn_on";
+            target.entity_id = "light.sebastian_room";
+            data = {
+              brightness = "{{ new_brightness }}";
+              transition = 0.3;
+            };
+          }
+        ];
+      };
+
+      # One colour-temperature step for Sebastian's room. `delta` is in kelvin
+      # (+200 cooler, -200 warmer), clamped to what the lamps support. If the
+      # lamps are in colour mode (no colour temperature), it starts from 3500 K.
+      # `transition` is optional and defaults to 0.3 s.
+      sebastian_room_colour_step = {
+        alias = "Sebastian's room colour step";
+        mode = "queued";
+        max = 10;
+        fields.delta.description = "Kelvin to add, e.g. 200 or -200";
+        fields.transition.description = "Fade time in seconds (default 0.3)";
+        variables.new_kelvin = ''
+          {% set k = state_attr('light.sebastian_room', 'color_temp_kelvin') %}
+          {% set k = 3500 if k is none else k | int %}
+          {% set lo = state_attr('light.sebastian_room', 'min_color_temp_kelvin') | int(2200) %}
+          {% set hi = state_attr('light.sebastian_room', 'max_color_temp_kelvin') | int(6500) %}
+          {{ [lo, [hi, k + (delta | int)] | min] | max }}
+        '';
+        sequence = [
+          {
+            condition = "state";
+            entity_id = "light.sebastian_room";
+            state = "on";
+          }
+          {
+            action = "light.turn_on";
+            target.entity_id = "light.sebastian_room";
+            data = {
+              color_temp_kelvin = "{{ new_kelvin }}";
+              transition = "{{ transition | default(0.3) }}";
+            };
+          }
+        ];
+      };
+
+      # While a dim key is held: one brightness step every 0.3 s. Stopped by
+      # the switch's `stop` event (see automations); gives up after ~10 s.
+      sebastian_room_dim_hold = {
+        alias = "Sebastian's room dim hold";
+        mode = "restart";
+        fields.direction.description = "1 to brighten, -1 to dim";
+        sequence = [
+          {
+            repeat = {
+              count = 33;
+              sequence = [
+                {
+                  action = "script.sebastian_room_dim_step";
+                  data.direction = "{{ direction }}";
+                }
+                { delay.milliseconds = 300; }
+              ];
+            };
+          }
+        ];
+      };
+
+      # While the colour key is held: sweep the colour temperature so the
+      # whole range of the lamps takes about 7 s, in 0.4 s steps that each fade
+      # for 0.4 s so it glides. Stops on the switch's `stop_move_step` event
+      # (see automations), at either end of the range, or after ~12 s.
+      sebastian_room_colour_hold = {
+        alias = "Sebastian's room colour hold";
+        mode = "restart";
+        fields.direction.description = "1 for cooler, -1 for warmer";
+        variables.step_kelvin = ''
+          {% set lo = state_attr('light.sebastian_room', 'min_color_temp_kelvin') | int(2200) %}
+          {% set hi = state_attr('light.sebastian_room', 'max_color_temp_kelvin') | int(6500) %}
+          {{ ((hi - lo) / (7 / 0.4)) | round(0) | int }}
+        '';
+        sequence = [
+          {
+            repeat = {
+              sequence = [
+                {
+                  action = "script.sebastian_room_colour_step";
+                  data = {
+                    delta = "{{ (direction | int) * step_kelvin }}";
+                    transition = 0.4;
+                  };
+                }
+                { delay.milliseconds = 400; }
+              ];
+              until = [
+                {
+                  condition = "template";
+                  value_template = ''
+                    {% set k = state_attr('light.sebastian_room', 'color_temp_kelvin') | int(0) %}
+                    {% set lo = state_attr('light.sebastian_room', 'min_color_temp_kelvin') | int(2200) %}
+                    {% set hi = state_attr('light.sebastian_room', 'max_color_temp_kelvin') | int(6500) %}
+                    {{ repeat.index >= 30
+                       or ((direction | int) > 0 and k >= hi)
+                       or ((direction | int) < 0 and k > 0 and k <= lo) }}
+                  '';
+                }
+              ];
+            };
+          }
+        ];
+      };
     };
 
     "automation manual" = [
@@ -256,6 +391,237 @@
               transition = 2;
               color_temp_kelvin = 2700;
             };
+          }
+        ];
+      }
+
+      ########################
+      ### Sebastian's room ###
+      ########################
+      # Sebastian's Light Switch (Innr RC 250, ZHA, IEEE 84:ba:20:ff:fe:34:c0:be)
+      # has no ZHA device triggers, so these react to its zha_events directly.
+      # It sends no separate double-tap events, so only single presses and
+      # holds are used.
+
+      # On key: turn on with the lamps' previous brightness and colour.
+      {
+        alias = "Sebastian's room switch on";
+        mode = "single";
+        triggers = [
+          {
+            trigger = "event";
+            event_type = "zha_event";
+            event_data = { device_ieee = "84:ba:20:ff:fe:34:c0:be"; command = "on"; };
+          }
+        ];
+        actions = [
+          {
+            action = "light.turn_on";
+            target.entity_id = "light.sebastian_room";
+          }
+        ];
+      }
+
+      # Off key.
+      {
+        alias = "Sebastian's room switch off";
+        mode = "single";
+        triggers = [
+          {
+            trigger = "event";
+            event_type = "zha_event";
+            event_data = { device_ieee = "84:ba:20:ff:fe:34:c0:be"; command = "off"; };
+          }
+        ];
+        actions = [
+          {
+            action = "light.turn_off";
+            target.entity_id = "light.sebastian_room";
+          }
+        ];
+      }
+
+      # Dim keys, short press (`step`, step_mode 0 = up, 1 = down). While on:
+      # one even-looking brightness step. Dim up while off: turn on at the
+      # lowest brightness, keeping the previous colour. Dim down while off:
+      # nothing.
+      {
+        alias = "Sebastian's room switch dim step";
+        mode = "queued";
+        max = 5;
+        triggers = [
+          {
+            trigger = "event";
+            event_type = "zha_event";
+            event_data = { device_ieee = "84:ba:20:ff:fe:34:c0:be"; command = "step"; };
+          }
+        ];
+        actions = [
+          {
+            choose = [
+              {
+                conditions = [
+                  { condition = "state"; entity_id = "light.sebastian_room"; state = "on"; }
+                ];
+                sequence = [
+                  {
+                    action = "script.sebastian_room_dim_step";
+                    data.direction = "{{ 1 if trigger.event.data.params.step_mode == 0 else -1 }}";
+                  }
+                ];
+              }
+              {
+                conditions = [
+                  { condition = "template"; value_template = "{{ trigger.event.data.params.step_mode == 0 }}"; }
+                ];
+                sequence = [
+                  {
+                    action = "light.turn_on";
+                    target.entity_id = "light.sebastian_room";
+                    data.brightness = 1;
+                  }
+                ];
+              }
+            ];
+          }
+        ];
+      }
+
+      # Dim keys, hold (`move`, move_mode 0 = up, 1 = down, until `stop`).
+      # While on: keep stepping until released. Dim up while off: just turn on
+      # at the lowest brightness, without ramping.
+      {
+        alias = "Sebastian's room switch dim hold";
+        mode = "restart";
+        triggers = [
+          {
+            trigger = "event";
+            event_type = "zha_event";
+            event_data = { device_ieee = "84:ba:20:ff:fe:34:c0:be"; command = "move"; };
+          }
+        ];
+        actions = [
+          {
+            choose = [
+              {
+                conditions = [
+                  { condition = "state"; entity_id = "light.sebastian_room"; state = "on"; }
+                ];
+                sequence = [
+                  {
+                    action = "script.turn_on";
+                    target.entity_id = "script.sebastian_room_dim_hold";
+                    data.variables.direction = "{{ 1 if trigger.event.data.params.move_mode == 0 else -1 }}";
+                  }
+                ];
+              }
+              {
+                conditions = [
+                  { condition = "template"; value_template = "{{ trigger.event.data.params.move_mode == 0 }}"; }
+                ];
+                sequence = [
+                  {
+                    action = "light.turn_on";
+                    target.entity_id = "light.sebastian_room";
+                    data.brightness = 1;
+                  }
+                ];
+              }
+            ];
+          }
+        ];
+      }
+
+      # Dim key released.
+      {
+        alias = "Sebastian's room switch dim release";
+        mode = "single";
+        triggers = [
+          {
+            trigger = "event";
+            event_type = "zha_event";
+            event_data = { device_ieee = "84:ba:20:ff:fe:34:c0:be"; command = "stop"; };
+          }
+        ];
+        actions = [
+          {
+            action = "script.turn_off";
+            target.entity_id = "script.sebastian_room_dim_hold";
+          }
+        ];
+      }
+
+      # Colour key, short press. The remote sends absolute presets from its own
+      # cycle (e.g. 200, 285, 588 mired) together with a brightness preset. We
+      # ignore the brightness and take one 200 K step towards the preset's
+      # colour temperature instead of jumping to it.
+      {
+        alias = "Sebastian's room switch colour step";
+        mode = "queued";
+        max = 5;
+        triggers = [
+          {
+            trigger = "event";
+            event_type = "zha_event";
+            event_data = { device_ieee = "84:ba:20:ff:fe:34:c0:be"; command = "move_to_color_temp"; };
+          }
+        ];
+        conditions = [
+          { condition = "state"; entity_id = "light.sebastian_room"; state = "on"; }
+        ];
+        actions = [
+          {
+            action = "script.sebastian_room_colour_step";
+            data.delta = ''
+              {% set preset = 1000000 / trigger.event.data.params.color_temp_mireds %}
+              {% set k = state_attr('light.sebastian_room', 'color_temp_kelvin') %}
+              {% set k = 3500 if k is none else k | int %}
+              {{ 200 if preset > k else (-200 if preset < k else 0) }}
+            '';
+          }
+        ];
+      }
+
+      # Colour key, hold (`enhanced_move_hue`, move_mode 1 or 3, until
+      # `stop_move_step`). Mode 1 makes it cooler, mode 3 warmer. Swap the
+      # signs if the directions feel backwards.
+      {
+        alias = "Sebastian's room switch colour hold";
+        mode = "restart";
+        triggers = [
+          {
+            trigger = "event";
+            event_type = "zha_event";
+            event_data = { device_ieee = "84:ba:20:ff:fe:34:c0:be"; command = "enhanced_move_hue"; };
+          }
+        ];
+        conditions = [
+          { condition = "state"; entity_id = "light.sebastian_room"; state = "on"; }
+        ];
+        actions = [
+          {
+            action = "script.turn_on";
+            target.entity_id = "script.sebastian_room_colour_hold";
+            data.variables.direction = "{{ 1 if trigger.event.data.params.move_mode == 1 else -1 }}";
+          }
+        ];
+      }
+
+      # Colour key released.
+      {
+        alias = "Sebastian's room switch colour release";
+        mode = "single";
+        triggers = [
+          {
+            trigger = "event";
+            event_type = "zha_event";
+            event_data = { device_ieee = "84:ba:20:ff:fe:34:c0:be"; command = "stop_move_step"; };
+          }
+        ];
+        actions = [
+          {
+            action = "script.turn_off";
+            target.entity_id = "script.sebastian_room_colour_hold";
           }
         ];
       }
