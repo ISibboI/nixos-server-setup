@@ -5,7 +5,9 @@ let
   # `repeatSeconds`; a short press moves as far as `pressSeconds` of holding.
   sweepSeconds = 5;
   pressSeconds = 0.2;
-  repeatSeconds = 0.4;
+  # WiZ lamps ignore transitions and only do a short built-in fade, so holds
+  # step often to keep the plateaus between steps short.
+  repeatSeconds = 0.2;
   holdFraction = toString (repeatSeconds / sweepSeconds); # of the range per hold step
   pressFraction = toString (pressSeconds / sweepSeconds); # of the range per short press
   repeatMs = builtins.floor (repeatSeconds * 1000);
