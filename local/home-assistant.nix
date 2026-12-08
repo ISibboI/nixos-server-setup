@@ -189,12 +189,12 @@
       ###################
       {
         alias = "Samu's room sunrise";
-        description = "Starts the 30-minute sunrise so it ends at full brightness at 07:00.";
+        description = "Starts the 30-minute sunrise so it ends at full brightness at 07:10.";
         mode = "single";
         triggers = [
           {
             trigger = "time";
-            at = "06:30:00";
+            at = "06:40:00";
           }
         ];
         conditions = [
