@@ -606,7 +606,8 @@ in {
       # remote's own cycle 200 → 285 → 370 → 454 → 588 mired (wrapping around),
       # together with a brightness preset: one arrow steps up the cycle, the
       # other down. The direction is read from the previous preset: one step up
-      # the cycle is warmer, one step down is cooler. We ignore the presets'
+      # the cycle is cooler, one step down is warmer (the remote's own presets
+      # run the other way round). We ignore the presets'
       # values and take one short-press step (`pressFraction` of the range in
       # mired) in that direction. The preset is recorded even while the lights
       # are off, because the remote advances its cycle regardless.
@@ -630,18 +631,18 @@ in {
             };
           }
           {
-            # 1 = one step up the cycle (warmer, more mired): direction -1.
-            # 4 = one step down (cooler): direction 1. Anything else (first
+            # 1 = one step up the cycle: cooler, direction 1.
+            # 4 = one step down: warmer, direction -1. Anything else (first
             # press, unknown preset, missed press): no step.
             # After a hold (or right after pairing) the remote restarts its
-            # cycle: the warmer arrow sends 200 first, the cooler arrow 588.
+            # cycle: the warmer arrow sends 588 first, the cooler arrow 200.
             # A hold records 0 for this.
             variables.direction = ''
               {% if previous == 0 %}
-                {{ -1 if preset == cycle | first else (1 if preset == cycle | last else 0) }}
+                {{ 1 if preset == cycle | first else (-1 if preset == cycle | last else 0) }}
               {% elif preset in cycle and previous in cycle %}
                 {% set d = (cycle.index(preset) - cycle.index(previous)) % (cycle | length) %}
-                {{ -1 if d == 1 else (1 if d == (cycle | length) - 1 else 0) }}
+                {{ 1 if d == 1 else (-1 if d == (cycle | length) - 1 else 0) }}
               {% else %}0{% endif %}
             '';
           }
