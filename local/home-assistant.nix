@@ -17,6 +17,10 @@ let
   # reported state (which lags), and on release it is set to where the sweep
   # had got to. Own setting so it can be tuned apart from colour holds.
   dimRepeatSeconds = 0.2;
+  # The lamps show the sweep a little late, so on release the brightness is
+  # set to where the sweep was this long before the release reached HA (what
+  # was visible when the key was let go), instead of overshooting.
+  dimReleaseLagSeconds = 0.3;
   dimRepeatMs = builtins.floor (dimRepeatSeconds * 1000);
   dimHoldMaxSteps = toString (builtins.ceil (8 / dimRepeatSeconds));
 in {
@@ -642,13 +646,14 @@ in {
             condition = "template";
             value_template = "{{ (hold | string).count('|') == 2 and is_state('light.sebastian_room', 'on') }}";
           }
-          # Where the sweep was at the moment of release.
+          # Where the sweep was `dimReleaseLagSeconds` before the release.
           {
             action = "light.turn_on";
             target.entity_id = "light.sebastian_room";
             data.brightness = ''
               {% set h = (hold | string).split('|') %}
-              {% set p = h[0] | float + (h[2] | int) * (as_timestamp(now()) - h[1] | float) / ${toString sweepSeconds} %}
+              {% set elapsed = [0, as_timestamp(now()) - h[1] | float - ${toString dimReleaseLagSeconds}] | max %}
+              {% set p = h[0] | float + (h[2] | int) * elapsed / ${toString sweepSeconds} %}
               {% set p = [0, [1, p] | min] | max %}
               {{ [1, (255 * p ** 2.2) | round(0) | int] | max }}
             '';
