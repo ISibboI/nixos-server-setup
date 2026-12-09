@@ -24,40 +24,6 @@ let
   dimRepeatMs = builtins.floor (dimRepeatSeconds * 1000);
   dimHoldMaxSteps = toString (builtins.ceil (8 / dimRepeatSeconds));
 
-  # Manual tests of the lowest brightness Samu's lamps visibly show, at the
-  # sunrise's starting colour (1000 K): automations without triggers, run by
-  # hand ("Run actions"): "_Samu brightness 01" … "08" and
-  # "_Samu 00 lights off". The underscore sorts them to the top of the list;
-  # they are in the "Testing" category (set in the UI's entity registry).
-  pad2 = n: if n < 10 then "0${toString n}" else toString n;
-  brightnessTestAutomations = builtins.genList (i: {
-    alias = "_Samu brightness ${pad2 (i + 1)}";
-    id = "samu_brightness_test_${pad2 (i + 1)}";
-    mode = "single";
-    triggers = [ ];
-    actions = [
-      {
-        action = "script.light_set";
-        data = {
-          lights = "light.samu_s_lights";
-          settings = { brightness = i + 1; color_temp_kelvin = 1000; };
-        };
-      }
-    ];
-  }) 8 ++ [
-    {
-      alias = "_Samu 00 lights off";
-      id = "samu_brightness_test_off";
-      mode = "single";
-      triggers = [ ];
-      actions = [
-        {
-          action = "script.light_set";
-          data = { lights = "light.samu_s_lights"; turn_off = true; };
-        }
-      ];
-    }
-  ];
 in {
   imports = [ home-assistant/samus-nightlight-off.nix ];
 
@@ -547,7 +513,7 @@ in {
       };
     };
 
-    "automation manual" = brightnessTestAutomations ++ [
+    "automation manual" = [
       ###############
       ### Bedroom ###
       ###############
