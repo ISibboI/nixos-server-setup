@@ -25,7 +25,6 @@ let
   dimHoldMaxSteps = toString (builtins.ceil (8 / dimRepeatSeconds));
 
 in {
-  imports = [ home-assistant/samus-nightlight-off.nix ];
 
   services.home-assistant.config = {
     "automation ui" = "!include automations.yaml";
@@ -316,6 +315,102 @@ in {
                 }
               ];
             };
+          }
+        ];
+      };
+
+      # Evening fade-out of Samu's night light, 20:00 to 20:59: brightness
+      # follows the same 2.2 gamma curve as the sunrise, in reverse, from
+      # start_brightness down to the lamps' lowest visible level (2; 1 looks
+      # off on these lamps), then the lights go off. One step per minute that
+      # fades for the whole minute. A step only ever lowers the brightness: it
+      # is skipped if the lights are off, already at or below the step's
+      # level, or at manual_above or brighter (switched to bright on purpose).
+      # So turning the night light back on later in the hour joins the fade
+      # where it is.
+      samu_nightlight_fade = {
+        alias = "Samu's nightlight fade";
+        icon = "mdi:weather-night";
+        mode = "single";
+        variables = {
+          target = "light.samu_s_lights";
+          duration = 3540;
+          steps = 59;
+          start_brightness = 152;
+          # Lowest brightness the Innr lamps visibly show (tested 2026-12-09).
+          min_brightness = 2;
+          gamma = 2.2;
+          manual_above = 200;
+        };
+        sequence = [
+          {
+            variables = {
+              step_seconds = "{{ duration / steps }}";
+              start_ts = "{{ as_timestamp(now()) }}";
+            };
+          }
+          {
+            repeat = {
+              count = "{{ steps }}";
+              sequence = [
+                {
+                  variables = {
+                    i = "{{ repeat.index }}";
+                    step_brightness = "{{ (min_brightness + (start_brightness - min_brightness) * (1 - repeat.index / steps) ** gamma) | round(0) | int }}";
+                  };
+                }
+                {
+                  "if" = [
+                    {
+                      condition = "template";
+                      value_template = ''
+                        {% set b = state_attr(target, 'brightness') %}
+                        {{ is_state(target, 'on') and b is not none
+                           and step_brightness < b | int < manual_above }}
+                      '';
+                    }
+                  ];
+                  "then" = [
+                    {
+                      action = "script.light_set";
+                      data = {
+                        lights = "{{ target }}";
+                        settings = {
+                          brightness = "{{ step_brightness }}";
+                          transition = "{{ step_seconds }}";
+                        };
+                      };
+                    }
+                  ];
+                }
+                {
+                  # Wait until this step's fade ends (also after the last one,
+                  # so the lights reach the minimum before going off).
+                  delay.seconds = "{{ [start_ts + i * step_seconds - as_timestamp(now()), 0] | max | round(3) }}";
+                }
+              ];
+            };
+          }
+          {
+            "if" = [
+              {
+                condition = "template";
+                value_template = ''
+                  {% set b = state_attr(target, 'brightness') %}
+                  {{ is_state(target, 'on') and b is not none and b | int < manual_above }}
+                '';
+              }
+            ];
+            "then" = [
+              {
+                action = "script.light_set";
+                data = {
+                  lights = "{{ target }}";
+                  turn_off = true;
+                  settings.transition = 5;
+                };
+              }
+            ];
           }
         ];
       };
@@ -621,6 +716,24 @@ in {
           {
             action = "script.turn_on";
             target.entity_id = "script.samu_sunrise";
+          }
+        ];
+      }
+
+      {
+        alias = "Samu's room nightlight fade";
+        description = "Fades Samu's night light out on a gamma curve from 20:00 and switches it off at 20:59.";
+        mode = "single";
+        triggers = [
+          {
+            trigger = "time";
+            at = "20:00:00";
+          }
+        ];
+        actions = [
+          {
+            action = "script.turn_on";
+            target.entity_id = "script.samu_nightlight_fade";
           }
         ];
       }
