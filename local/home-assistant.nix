@@ -23,6 +23,40 @@ let
   dimReleaseLagSeconds = 0.3;
   dimRepeatMs = builtins.floor (dimRepeatSeconds * 1000);
   dimHoldMaxSteps = toString (builtins.ceil (8 / dimRepeatSeconds));
+
+  # Manual tests of the lowest brightness Samu's lamps visibly show, at the
+  # sunrise's starting colour (1000 K): "_Samu brightness 01" … "26" (~10%),
+  # and "_Samu lights off". The underscore sorts them to the top of the list.
+  pad2 = n: if n < 10 then "0${toString n}" else toString n;
+  brightnessTestScripts = builtins.listToAttrs (builtins.genList (i: {
+    name = "samu_brightness_test_${pad2 (i + 1)}";
+    value = {
+      alias = "_Samu brightness ${pad2 (i + 1)}";
+      icon = "mdi:brightness-percent";
+      mode = "single";
+      sequence = [
+        {
+          action = "script.light_set";
+          data = {
+            lights = "light.samu_s_lights";
+            settings = { brightness = i + 1; color_temp_kelvin = 1000; };
+          };
+        }
+      ];
+    };
+  }) 26) // {
+    samu_brightness_test_off = {
+      alias = "_Samu lights off";
+      icon = "mdi:lightbulb-off";
+      mode = "single";
+      sequence = [
+        {
+          action = "script.light_set";
+          data = { lights = "light.samu_s_lights"; turn_off = true; };
+        }
+      ];
+    };
+  };
 in {
   imports = [ home-assistant/samus-nightlight-off.nix ];
 
@@ -60,6 +94,102 @@ in {
     };
 
     script = {
+      # Sends a light command and makes sure every lamp took it. Zigbee drops a
+      # command now and then (MAC_NO_ACK, "device did not respond"); then the
+      # call fails for that lamp only. This ignores such errors, checks each
+      # lamp's state afterwards (on/off, brightness, colour temperature) and
+      # sends the command again to the lamps that missed it, up to `attempts`
+      # times in all. Groups are checked per member lamp.
+      # Use this for every light command in scripts and automations.
+      light_set = {
+        alias = "Set lights reliably";
+        icon = "mdi:lightbulb-auto";
+        mode = "parallel";
+        max = 50;
+        fields = {
+          lights.description = "Light or light group";
+          settings.description = "light.turn_on data (brightness, brightness_pct, color_temp_kelvin, rgb_color, transition); only transition is used when turning off";
+          turn_off.description = "true to turn the lights off instead";
+          attempts.description = "Tries in all (default 3); 1 just ignores a failed command";
+        };
+        sequence = [
+          {
+            variables = {
+              lamps = "{{ expand(lights) | map(attribute='entity_id') | list }}";
+              want = "{{ settings | default({}) }}";
+              off_wanted = "{{ turn_off | default(false) | bool }}";
+              tries = "{{ attempts | default(3) | int }}";
+              todo = "{{ lights }}";
+            };
+          }
+          {
+            repeat = {
+              sequence = [
+                {
+                  "if" = [ { condition = "template"; value_template = "{{ repeat.index > 1 }}"; } ];
+                  "then" = [ { delay.seconds = 1; } ];
+                }
+                {
+                  "if" = [ { condition = "template"; value_template = "{{ off_wanted }}"; } ];
+                  "then" = [
+                    {
+                      action = "light.turn_off";
+                      target.entity_id = "{{ todo }}";
+                      data = "{{ {'transition': want.transition} if want.transition is defined else {} }}";
+                      continue_on_error = true;
+                    }
+                  ];
+                  "else" = [
+                    {
+                      action = "light.turn_on";
+                      target.entity_id = "{{ todo }}";
+                      data = "{{ want }}";
+                      continue_on_error = true;
+                    }
+                  ];
+                }
+                {
+                  # Lamps whose state doesn't match the command.
+                  variables.todo = ''
+                    {% set ns = namespace(bad=[]) %}
+                    {% for e in lamps %}
+                      {% if off_wanted %}
+                        {% set ok = is_state(e, 'off') %}
+                      {% else %}
+                        {% set ok = is_state(e, 'on') %}
+                        {% if want.brightness is defined %}
+                          {% set b = want.brightness | int %}
+                        {% elif want.brightness_pct is defined %}
+                          {% set b = (want.brightness_pct | float * 2.55) | round(0) | int %}
+                        {% else %}
+                          {% set b = none %}
+                        {% endif %}
+                        {% if ok and b is not none %}
+                          {% set ok = ((state_attr(e, 'brightness') | int(-100)) - b) | abs <= 3 %}
+                        {% endif %}
+                        {% if ok and want.color_temp_kelvin is defined %}
+                          {% set k = [state_attr(e, 'min_color_temp_kelvin') | int(0), [state_attr(e, 'max_color_temp_kelvin') | int(100000), want.color_temp_kelvin | int] | min] | max %}
+                          {% set ok = state_attr(e, 'color_mode') == 'color_temp'
+                                      and ((state_attr(e, 'color_temp_kelvin') | int(0)) - k) | abs <= k * 0.03 %}
+                        {% endif %}
+                      {% endif %}
+                      {% if not ok %}{% set ns.bad = ns.bad + [e] %}{% endif %}
+                    {% endfor %}
+                    {{ ns.bad }}
+                  '';
+                }
+              ];
+              until = [
+                {
+                  condition = "template";
+                  value_template = "{{ todo | length == 0 or repeat.index >= tries }}";
+                }
+              ];
+            };
+          }
+        ];
+      };
+
       # Sunrise for Samu's lights: fades from off through deep orange (1000 K)
       # to full brightness at 5000 K. Each step is sent at the start of its
       # interval and fades for the whole interval, so the first step fades up
@@ -88,6 +218,9 @@ in {
             variables = {
               step_seconds = "{{ duration / steps }}";
               start_ts = "{{ as_timestamp(now()) }}";
+              lamps = "{{ expand(target) | map(attribute='entity_id') | list }}";
+              # [lamp, state, brightness] of each lamp after the last step.
+              snapshot = [ ];
             };
           }
           {
@@ -98,7 +231,6 @@ in {
                   variables = {
                     i = "{{ repeat.index }}";
                     step_brightness = "{{ [1, (end_brightness * (repeat.index / steps) ** gamma) | round(0) | int] | max }}";
-                    prev_brightness = "{{ [1, (end_brightness * ((repeat.index - 1) / steps) ** gamma) | round(0) | int] | max }}";
                     step_kelvin = "{{ (start_kelvin * (end_kelvin / start_kelvin) ** (repeat.index / steps)) | round(0) | int }}";
                   };
                 }
@@ -106,9 +238,20 @@ in {
                   "if" = [
                     {
                       condition = "template";
+                      # Someone changed a lamp since the last step. Compared per
+                      # lamp with its state right after that step, so a lamp
+                      # that missed a step (still in its old state) doesn't
+                      # count as changed.
                       value_template = ''
-                        {% set b = state_attr(target, 'brightness') %}
-                        {{ i > 1 and (is_state(target, 'off') or b is none or (b | int - prev_brightness) | abs > 5) }}
+                        {% set ns = namespace(changed=false) %}
+                        {% for e, s, b in snapshot %}
+                          {% set nb = state_attr(e, 'brightness') %}
+                          {% if states(e) != s or (b is none) != (nb is none)
+                                or (b is not none and nb is not none and (nb - b) | abs > 5) %}
+                            {% set ns.changed = true %}
+                          {% endif %}
+                        {% endfor %}
+                        {{ i > 1 and ns.changed }}
                       '';
                     }
                   ];
@@ -117,13 +260,24 @@ in {
                   ];
                 }
                 {
-                  action = "light.turn_on";
-                  target.entity_id = "{{ target }}";
+                  action = "script.light_set";
                   data = {
-                    brightness = "{{ step_brightness }}";
-                    color_temp_kelvin = "{{ step_kelvin }}";
-                    transition = "{{ step_seconds }}";
+                    lights = "{{ target }}";
+                    settings = {
+                      brightness = "{{ step_brightness }}";
+                      color_temp_kelvin = "{{ step_kelvin }}";
+                      transition = "{{ step_seconds }}";
+                    };
                   };
+                }
+                {
+                  variables.snapshot = ''
+                    {% set ns = namespace(s=[]) %}
+                    {% for e in lamps %}
+                      {% set ns.s = ns.s + [[e, states(e), state_attr(e, 'brightness')]] %}
+                    {% endfor %}
+                    {{ ns.s }}
+                  '';
                 }
                 {
                   # Wait until this step's fade ends, measured from the start so
@@ -161,6 +315,7 @@ in {
         fields.direction.description = "1 to brighten, -1 to dim";
         fields.fraction.description = "Change in perceived brightness, 0 to 1 (default: one short press)";
         fields.transition.description = "Fade time in seconds (default 0.3)";
+        fields.attempts.description = "Tries if the lamps miss it (default 3)";
         variables.new_brightness = ''
           {% set b = state_attr('light.sebastian_room', 'brightness') | int(1) %}
           {% set p = (b / 255) ** (1 / 2.2) + (fraction | default(${pressFraction}) | float) * (direction | int) %}
@@ -174,11 +329,14 @@ in {
             state = "on";
           }
           {
-            action = "light.turn_on";
-            target.entity_id = "light.sebastian_room";
+            action = "script.light_set";
             data = {
-              brightness = "{{ new_brightness }}";
-              transition = "{{ transition | default(0.3) }}";
+              lights = "light.sebastian_room";
+              settings = {
+                brightness = "{{ new_brightness }}";
+                transition = "{{ transition | default(0.3) }}";
+              };
+              attempts = "{{ attempts | default(3) }}";
             };
           }
         ];
@@ -199,6 +357,7 @@ in {
         fields.direction.description = "1 for cooler, -1 for warmer";
         fields.fraction.description = "Share of the colour range in mired, 0 to 1 (default: one short press)";
         fields.transition.description = "Fade time in seconds (default 0.3)";
+        fields.attempts.description = "Tries if the lamps miss it (default 3)";
         variables.new_kelvin = ''
           {% set lo = state_attr('light.sebastian_room', 'min_color_temp_kelvin') | int(2200) %}
           {% set hi = state_attr('light.sebastian_room', 'max_color_temp_kelvin') | int(6500) %}
@@ -216,11 +375,14 @@ in {
             state = "on";
           }
           {
-            action = "light.turn_on";
-            target.entity_id = "light.sebastian_room";
+            action = "script.light_set";
             data = {
-              color_temp_kelvin = "{{ new_kelvin }}";
-              transition = "{{ transition | default(0.3) }}";
+              lights = "light.sebastian_room";
+              settings = {
+                color_temp_kelvin = "{{ new_kelvin }}";
+                transition = "{{ transition | default(0.3) }}";
+              };
+              attempts = "{{ attempts | default(3) }}";
             };
           }
         ];
@@ -261,11 +423,16 @@ in {
                   '';
                 }
                 {
-                  action = "light.turn_on";
-                  target.entity_id = "light.sebastian_room";
+                  # No retries mid-sweep: the next step sets an absolute
+                  # brightness anyway, and the release sets the final one.
+                  action = "script.light_set";
                   data = {
-                    brightness = "{{ [1, (255 * p ** 2.2) | round(0) | int] | max }}";
-                    transition = dimRepeatSeconds;
+                    lights = "light.sebastian_room";
+                    settings = {
+                      brightness = "{{ [1, (255 * p ** 2.2) | round(0) | int] | max }}";
+                      transition = dimRepeatSeconds;
+                    };
+                    attempts = 1;
                   };
                 }
               ];
@@ -303,6 +470,8 @@ in {
                     direction = "{{ direction }}";
                     fraction = holdFraction;
                     transition = repeatSeconds;
+                    # No retries mid-sweep: the next step follows 0.2 s later.
+                    attempts = 1;
                   };
                 }
                 { delay.milliseconds = repeatMs; }
@@ -324,7 +493,7 @@ in {
           }
         ];
       };
-    };
+    } // brightnessTestScripts;
 
     "automation manual" = [
       ###############
@@ -447,8 +616,8 @@ in {
         ];
         actions = [
           {
-            action = "light.turn_off";
-            target.entity_id = "light.samu_s_lights";
+            action = "script.light_set";
+            data = { lights = "light.samu_s_lights"; turn_off = true; };
           }
         ];
       }
@@ -472,12 +641,14 @@ in {
         ];
         actions = [
           {
-            action = "light.turn_on";
-            target.entity_id = "light.samu_s_lights";
+            action = "script.light_set";
             data = {
-              brightness = 255;
-              transition = 2;
-              color_temp_kelvin = 2700;
+              lights = "light.samu_s_lights";
+              settings = {
+                brightness = 255;
+                transition = 2;
+                color_temp_kelvin = 2700;
+              };
             };
           }
         ];
@@ -504,8 +675,8 @@ in {
         ];
         actions = [
           {
-            action = "light.turn_on";
-            target.entity_id = "light.sebastian_room";
+            action = "script.light_set";
+            data.lights = "light.sebastian_room";
           }
         ];
       }
@@ -523,8 +694,8 @@ in {
         ];
         actions = [
           {
-            action = "light.turn_off";
-            target.entity_id = "light.sebastian_room";
+            action = "script.light_set";
+            data = { lights = "light.sebastian_room"; turn_off = true; };
           }
         ];
       }
@@ -564,9 +735,11 @@ in {
                 ];
                 sequence = [
                   {
-                    action = "light.turn_on";
-                    target.entity_id = "light.sebastian_room";
-                    data.brightness = 1;
+                    action = "script.light_set";
+                    data = {
+                      lights = "light.sebastian_room";
+                      settings.brightness = 1;
+                    };
                   }
                 ];
               }
@@ -609,9 +782,11 @@ in {
                 ];
                 sequence = [
                   {
-                    action = "light.turn_on";
-                    target.entity_id = "light.sebastian_room";
-                    data.brightness = 1;
+                    action = "script.light_set";
+                    data = {
+                      lights = "light.sebastian_room";
+                      settings.brightness = 1;
+                    };
                   }
                 ];
               }
@@ -648,15 +823,17 @@ in {
           }
           # Where the sweep was `dimReleaseLagSeconds` before the release.
           {
-            action = "light.turn_on";
-            target.entity_id = "light.sebastian_room";
-            data.brightness = ''
-              {% set h = (hold | string).split('|') %}
-              {% set elapsed = [0, as_timestamp(now()) - h[1] | float - ${toString dimReleaseLagSeconds}] | max %}
-              {% set p = h[0] | float + (h[2] | int) * elapsed / ${toString sweepSeconds} %}
-              {% set p = [0, [1, p] | min] | max %}
-              {{ [1, (255 * p ** 2.2) | round(0) | int] | max }}
-            '';
+            action = "script.light_set";
+            data = {
+              lights = "light.sebastian_room";
+              settings.brightness = ''
+                {% set h = (hold | string).split('|') %}
+                {% set elapsed = [0, as_timestamp(now()) - h[1] | float - ${toString dimReleaseLagSeconds}] | max %}
+                {% set p = h[0] | float + (h[2] | int) * elapsed / ${toString sweepSeconds} %}
+                {% set p = [0, [1, p] | min] | max %}
+                {{ [1, (255 * p ** 2.2) | round(0) | int] | max }}
+              '';
+            };
           }
         ];
       }

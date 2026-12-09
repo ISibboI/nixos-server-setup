@@ -6020,10 +6020,12 @@
         ];
         actions = [
           {
-            action = "light.turn_off";
-            target.entity_id = "light.samu_s_lights";
+            # Hand-edited: turn off with retries (see script.light_set).
+            action = "script.light_set";
             data = {
-              transition = 5;
+              lights = "light.samu_s_lights";
+              turn_off = true;
+              settings.transition = 5;
             };
           }
         ];
