@@ -26,8 +26,9 @@ let
 
   # Manual tests of the lowest brightness Samu's lamps visibly show, at the
   # sunrise's starting colour (1000 K): automations without triggers, run by
-  # hand ("Run actions"): "_Samu brightness 01" … "26" (~10%) and
-  # "_Samu lights off". The underscore sorts them to the top of the list.
+  # hand ("Run actions"): "_Samu brightness 01" … "08" and
+  # "_Samu 00 lights off". The underscore sorts them to the top of the list;
+  # they are in the "Testing" category (set in the UI's entity registry).
   pad2 = n: if n < 10 then "0${toString n}" else toString n;
   brightnessTestAutomations = builtins.genList (i: {
     alias = "_Samu brightness ${pad2 (i + 1)}";
@@ -43,9 +44,9 @@ let
         };
       }
     ];
-  }) 26 ++ [
+  }) 8 ++ [
     {
-      alias = "_Samu lights off";
+      alias = "_Samu 00 lights off";
       id = "samu_brightness_test_off";
       mode = "single";
       triggers = [ ];
