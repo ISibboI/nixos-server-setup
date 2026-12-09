@@ -25,38 +25,38 @@ let
   dimHoldMaxSteps = toString (builtins.ceil (8 / dimRepeatSeconds));
 
   # Manual tests of the lowest brightness Samu's lamps visibly show, at the
-  # sunrise's starting colour (1000 K): "_Samu brightness 01" … "26" (~10%),
-  # and "_Samu lights off". The underscore sorts them to the top of the list.
+  # sunrise's starting colour (1000 K): automations without triggers, run by
+  # hand ("Run actions"): "_Samu brightness 01" … "26" (~10%) and
+  # "_Samu lights off". The underscore sorts them to the top of the list.
   pad2 = n: if n < 10 then "0${toString n}" else toString n;
-  brightnessTestScripts = builtins.listToAttrs (builtins.genList (i: {
-    name = "samu_brightness_test_${pad2 (i + 1)}";
-    value = {
-      alias = "_Samu brightness ${pad2 (i + 1)}";
-      icon = "mdi:brightness-percent";
-      mode = "single";
-      sequence = [
-        {
-          action = "script.light_set";
-          data = {
-            lights = "light.samu_s_lights";
-            settings = { brightness = i + 1; color_temp_kelvin = 1000; };
-          };
-        }
-      ];
-    };
-  }) 26) // {
-    samu_brightness_test_off = {
+  brightnessTestAutomations = builtins.genList (i: {
+    alias = "_Samu brightness ${pad2 (i + 1)}";
+    id = "samu_brightness_test_${pad2 (i + 1)}";
+    mode = "single";
+    triggers = [ ];
+    actions = [
+      {
+        action = "script.light_set";
+        data = {
+          lights = "light.samu_s_lights";
+          settings = { brightness = i + 1; color_temp_kelvin = 1000; };
+        };
+      }
+    ];
+  }) 26 ++ [
+    {
       alias = "_Samu lights off";
-      icon = "mdi:lightbulb-off";
+      id = "samu_brightness_test_off";
       mode = "single";
-      sequence = [
+      triggers = [ ];
+      actions = [
         {
           action = "script.light_set";
           data = { lights = "light.samu_s_lights"; turn_off = true; };
         }
       ];
-    };
-  };
+    }
+  ];
 in {
   imports = [ home-assistant/samus-nightlight-off.nix ];
 
@@ -493,9 +493,9 @@ in {
           }
         ];
       };
-    } // brightnessTestScripts;
+    };
 
-    "automation manual" = [
+    "automation manual" = brightnessTestAutomations ++ [
       ###############
       ### Bedroom ###
       ###############
