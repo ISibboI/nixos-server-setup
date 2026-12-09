@@ -1,0 +1,29 @@
+# Compose project "opentodo", run by app-opentodo.service (see default.nix). Do not run
+# `docker compose` against this file by hand on the server; change it here,
+# commit, pull and rebuild. Restart on its own: systemctl restart app-opentodo.
+# ${VARIABLES} come from /etc/apps/compose.env, generated in default.nix.
+
+name: opentodo
+
+services:
+  opentodo:
+    image: ghcr.io/opentodoapp/opentodo:1.15.0@sha256:e2128f3bcb7f55dae8086077ee36cd0d83a26fbc944a34cdacb72c451b76385b
+    restart: unless-stopped
+    environment:
+      OPENTODO_BASE_URL: ${OPENTODO_HOST}
+      OPENTODO_SETUP_CODE: required
+      OPENTODO_ALLOW_SIGNUP: "false"
+      OPENTODO_MCP: "true"
+      OPENTODO_MCP_WRITES: "true"
+    volumes:
+      - /var/lib/opentodo:/data
+    ports:
+      - "127.0.0.1:8086:8080"
+    networks:
+      - apps
+
+  # Nginx on the host authenticates access to this workspace.
+
+networks:
+  apps:
+    external: true

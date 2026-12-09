@@ -1,23 +1,46 @@
-# Container apps (Endurain, Reitti, OpenClaw) run from ./compose.yaml, plus
-# the host-side databases they use. PostgreSQL itself is configured in
-# ../configuration.nix; this module only adds the databases, roles and
-# network access the containers need.
+# Container apps (Endurain, Reitti, OpenClaw, OpenTodo, copyparty) plus the
+# host-side databases they use. Each app is its own compose project from
+# ./<app>.yaml, run by its own app-<app>.service, so apps can be restarted
+# independently: systemctl restart app-openclaw. PostgreSQL itself is
+# configured in ../configuration.nix; this module only adds the databases,
+# roles and network access the containers need.
+#
+# Databases are not containers: PostgreSQL and Redis run on the host and are
+# managed by NixOS. Containers reach them via host.docker.internal, which is
+# the gateway of the "apps" network (172.30.0.1, bridge br-apps). That network
+# is created by docker-apps-network.service, not by compose, and shared by
+# all projects (containers find each other by service name on it).
+#
+# Images are pinned to a version tag plus digest. To update, bump both.
+# openclaw is built locally on top of its pinned image, see there.
 { config, pkgs, lib, ... }:
 
 let
-  composeFile = ./compose.yaml;
   docker = "${config.virtualisation.docker.package}/bin/docker";
-  # Referenced via /etc rather than its store path, so a changed compose file
-  # does not change the unit (which would restart all containers) but
-  # triggers a reload instead.
-  composePath = "/etc/apps/compose.yaml";
-  # Via the docker CLI rather than the standalone docker-compose, which does
-  # not find the buildx plugin and falls back to the classic builder (no
-  # dockerfile_inline).
-  dockerCompose = "${docker} compose -f ${composePath} --env-file /etc/apps/compose.env";
 
-  # Values compose.yaml interpolates. Same /etc trick as the compose file, so a
-  # change only recreates the affected containers.
+  # Compose projects and the units each one needs besides Docker and the
+  # apps network. `after` only orders; `requires` also stops the app when
+  # the dependency fails.
+  apps = {
+    endurain = {
+      after = [ "postgresql.service" "redis-endurain.service" ];
+      requires = [ "apps-db-setup.service" ];
+    };
+    reitti = {
+      after = [ "postgresql.service" "redis-reitti.service" ];
+      requires = [ "apps-db-setup.service" ];
+    };
+    openclaw = {
+      after = [ "searx.service" "app-opentodo.service" ];
+      requires = [ "openclaw-secrets.service" ];
+    };
+    opentodo = { };
+    copyparty-openclaw = { };
+  };
+
+  # Values the compose files interpolate. Served via /etc like the compose
+  # files, so a change reloads the apps (`up -d` only recreates the affected
+  # containers) instead of restarting them.
   domain = config.networking.domain;
   composeEnv = pkgs.writeText "compose.env" ''
     OPENTODO_HOST=https://todo.${domain}
@@ -32,7 +55,7 @@ let
   psql = "${config.services.postgresql.package}/bin/psql";
 
   # The "apps" Docker network. Its gateway is the host address containers
-  # use to reach PostgreSQL and Redis (host.docker.internal in compose.yaml).
+  # use to reach PostgreSQL and Redis (host.docker.internal in the compose files).
   network = {
     name = "apps";
     bridge = "br-apps";
@@ -161,28 +184,27 @@ in {
           fi
         '';
       };
+    }
 
-      docker-apps = {
-        description = "Container apps (compose project \"apps\")";
+    # One unit per compose project. The compose file is referenced via /etc
+    # rather than its store path, so a changed file does not change the unit
+    # (which would restart the app) but triggers a reload: `up -d` recreates
+    # only the containers whose definition changed, --build rebuilds locally
+    # built images (openclaw) when their Dockerfile changed. Via the docker
+    # CLI rather than the standalone docker-compose, which does not find the
+    # buildx plugin and falls back to the classic builder (no
+    # dockerfile_inline).
+    (lib.mapAttrs' (name: deps:
+      let
+        compose = "${docker} compose -f /etc/apps/${name}.yaml --env-file /etc/apps/compose.env";
+      in lib.nameValuePair "app-${name}" {
+        description = "Container app ${name} (compose project \"${name}\")";
         wantedBy = [ "multi-user.target" ];
-        after = [
-          "docker.service"
-          "docker-apps-network.service"
-          "apps-db-setup.service"
-          "openclaw-secrets.service"
-          "postgresql.service"
-          "searx.service"
-        ] ++ map (name: "redis-${name}.service") (builtins.attrNames redisPorts);
-        requires = [
-          "docker.service"
-          "docker-apps-network.service"
-          "apps-db-setup.service"
-          "openclaw-secrets.service"
-        ];
-        # A changed compose file is applied with `up -d`, which only recreates
-        # the containers whose definition changed. --build rebuilds locally
-        # built images (openclaw) when their Dockerfile changed.
-        reloadTriggers = [ composeFile composeEnv ];
+        after = [ "docker.service" "docker-apps-network.service" ]
+          ++ (deps.after or [ ]) ++ (deps.requires or [ ]);
+        requires = [ "docker.service" "docker-apps-network.service" ]
+          ++ (deps.requires or [ ]);
+        reloadTriggers = [ (./. + "/${name}.yaml") composeEnv ];
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
@@ -190,12 +212,11 @@ in {
           TimeoutStartSec = "15min";
           # `down` waits for each container's stop_grace_period (OpenClaw: 120 s).
           TimeoutStopSec = "5min";
-          ExecStart = "${dockerCompose} up -d --build --remove-orphans";
-          ExecReload = "${dockerCompose} up -d --build --remove-orphans";
-          ExecStop = "${dockerCompose} down";
+          ExecStart = "${compose} up -d --build --remove-orphans";
+          ExecReload = "${compose} up -d --build --remove-orphans";
+          ExecStop = "${compose} down";
         };
-      };
-    }
+      }) apps)
 
     # Redis binds to the bridge address, so the network must exist first.
     (lib.mapAttrs' (name: _: lib.nameValuePair "redis-${name}" {
@@ -204,8 +225,11 @@ in {
     }) redisPorts)
   ];
 
-  environment.etc."apps/compose.yaml".source = composeFile;
-  environment.etc."apps/compose.env".source = composeEnv;
+  environment.etc = lib.mapAttrs' (name: _:
+    lib.nameValuePair "apps/${name}.yaml" { source = ./. + "/${name}.yaml"; }
+  ) apps // {
+    "apps/compose.env".source = composeEnv;
+  };
 
   # Lets PostgreSQL bind the bridge address before Docker has created it.
   boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;

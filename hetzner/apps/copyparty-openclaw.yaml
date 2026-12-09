@@ -1,0 +1,19 @@
+# Compose project "copyparty-openclaw", run by app-copyparty-openclaw.service (see default.nix). Do not run
+# `docker compose` against this file by hand on the server; change it here,
+# commit, pull and rebuild. Restart on its own: systemctl restart app-copyparty-openclaw.
+# ${VARIABLES} come from /etc/apps/compose.env, generated in default.nix.
+
+name: copyparty-openclaw
+
+services:
+  copyparty-openclaw:
+    image: copyparty/ac:1.20.28@sha256:75c58da287339fc4fd93974b4f19b72a2e7efe5431edf405b4b3295f0662a711
+    container_name: copyparty-openclaw
+    restart: unless-stopped
+    user: "1000:1000"
+    volumes:
+      - /var/lib/openclaw/workspace:/w:rw
+      - /var/lib/copyparty-openclaw:/cfg
+      - ${COPYPARTY_CONFIG}:/cfg/workspace.conf:ro
+    ports:
+      - "127.0.0.1:8085:3923"
