@@ -157,15 +157,18 @@ in {
         ];
       };
 
-      # Sunrise for Samu's lights: fades from off to a faint deep pinkish red,
-      # blends into the colour of the rising sun (2000 K) by minute 3, and then
-      # follows the real sun: quickly whiter at first, levelling off towards
-      # 5000 K at full brightness. Each step is sent at the start of its
-      # interval and fades for the whole interval, so the first step fades up
-      # from off and the last fade ends exactly `duration` seconds after start.
-      # Brightness follows a power curve from the lamps' lowest visible level
-      # (dim for longer, as the eye perceives it). Stops when someone switches
-      # a lamp off or changes its brightness.
+      # Sunrise for Samu's lights. Colour, first `colour_seconds` (10 min): a
+      # path across the colour wheel (white in the middle, full saturation at
+      # the edge). It starts fully saturated at a deep pinkish red, swings
+      # towards pink while slowly losing saturation (pink at 40% halfway),
+      # then runs straight to the sun's colour at that time. After that it
+      # follows the real sun as colour temperature: whitening quickly at
+      # first, levelling off towards 5000 K at full brightness. Each step is
+      # sent at the start of its interval and fades for the whole interval, so
+      # the first step fades up from off and the last fade ends exactly
+      # `duration` seconds after start. Brightness follows a power curve from
+      # the lamps' lowest visible level (dim for longer, as the eye perceives
+      # it). Stops when someone switches a lamp off or changes its brightness.
       samu_sunrise = {
         alias = "Samu's sunrise";
         icon = "mdi:weather-sunset-up";
@@ -177,16 +180,14 @@ in {
           # Colour of the real sun as it rises: about 2000 K on the horizon,
           # whitening quickly at first and then levelling off towards
           # end_kelvin (exponential approach, time constant kelvin_tau of the
-          # time after the red dawn; 0.28: ~3500 K after 6 min, ~4500 K after
-          # 15 min).
+          # duration; 0.28: ~4150 K after 10 min, ~4570 K after 15 min).
           start_kelvin = 2000;
           end_kelvin = 5000;
           kelvin_tau = 0.28;
-          # Before that, a deep pinkish red (CIE xy) for the first
-          # dawn_seconds, blending into the sun curve by blend_end_seconds.
-          dawn_xy = [ 0.62 0.30 ];
-          dawn_seconds = 60;
-          blend_end_seconds = 180;
+          # Colour wheel part, as [hue in degrees, saturation in %].
+          colour_seconds = 600;
+          dawn_hs = [ 357 100 ];
+          pink_hs = [ 330 40 ];
           end_brightness = 255;
           # Lowest brightness the Innr lamps visibly show (tested 2026-12-09).
           min_brightness = 2;
@@ -217,39 +218,40 @@ in {
                   };
                 }
                 {
-                  variables = {
-                    step_kelvin = ''
-                      {# The sun rises when the red dawn ends. #}
-                      {% set u = [0, (t - dawn_seconds) / (duration - dawn_seconds)] | max %}
-                      {% set f = (1 - e ** (-u / kelvin_tau)) / (1 - e ** (-1 / kelvin_tau)) %}
-                      {{ (start_kelvin + (end_kelvin - start_kelvin) * f) | round(0) | int }}
-                    '';
-                    # Share of the sun colour in the dawn blend, 0 to 1.
-                    w = "{{ [0, [1, (t - dawn_seconds) / (blend_end_seconds - dawn_seconds)] | min] | max }}";
-                  };
+                  variables.step_kelvin = ''
+                    {% set f = (1 - e ** (-(t / duration) / kelvin_tau)) / (1 - e ** (-1 / kelvin_tau)) %}
+                    {{ (start_kelvin + (end_kelvin - start_kelvin) * f) | round(0) | int }}
+                  '';
                 }
                 {
-                  # During the dawn blend, mix in CIE xy between dawn_xy and the
-                  # sun colour's point on the black-body curve (Kim et al.
-                  # approximation); afterwards, plain colour temperature.
                   variables.step_settings = ''
-                    {% if t <= blend_end_seconds %}
-                      {% set T = step_kelvin %}
-                      {% if T <= 4000 %}
-                        {% set x = -266123900 / T ** 3 - 234358.9 / T ** 2 + 877.6956 / T + 0.179910 %}
+                    {% if t <= colour_seconds %}
+                      {% set half = colour_seconds / 2 %}
+                      {% if t <= half %}
+                        {# Towards pink along the hue, saturation dropping slowly at first. #}
+                        {% set u = t / half %}
+                        {% set h = dawn_hs[0] + (pink_hs[0] - dawn_hs[0]) * u %}
+                        {% set s = dawn_hs[1] - (dawn_hs[1] - pink_hs[1]) * u ** 2 %}
                       {% else %}
-                        {% set x = -3025846900 / T ** 3 + 2107037.9 / T ** 2 + 222.6347 / T + 0.240390 %}
-                      {% endif %}
-                      {% if T <= 2222 %}
-                        {% set y = -1.1063814 * x ** 3 - 1.34811020 * x ** 2 + 2.18555832 * x - 0.20219683 %}
-                      {% elif T <= 4000 %}
-                        {% set y = -0.9549476 * x ** 3 - 1.37418593 * x ** 2 + 2.09137015 * x - 0.16748867 %}
-                      {% else %}
-                        {% set y = 3.0817580 * x ** 3 - 5.87338670 * x ** 2 + 3.75112997 * x - 0.37001483 %}
+                        {# The sun colour of step_kelvin on the colour wheel, with the
+                           formula HA itself uses (valid up to 6600 K, red is the
+                           largest channel). #}
+                        {% set k = step_kelvin / 100 %}
+                        {% set g = [0, [255, 99.4708025861 * log(k) - 161.1195681661] | min] | max %}
+                        {% set b = 0 if k <= 19 else [0, [255, 138.5177312231 * log(k - 10) - 305.0447927307] | min] | max %}
+                        {% set eh = (60 * (g - b) / (255 - b)) % 360 %}
+                        {% set es = (255 - b) / 255 * 100 %}
+                        {# Straight line from pink to there, across the wheel. #}
+                        {% set v = (t - half) / half %}
+                        {% set px = pink_hs[1] * cos(pink_hs[0] * pi / 180) %}
+                        {% set py = pink_hs[1] * sin(pink_hs[0] * pi / 180) %}
+                        {% set x = px + (es * cos(eh * pi / 180) - px) * v %}
+                        {% set y = py + (es * sin(eh * pi / 180) - py) * v %}
+                        {% set h = (atan2(y, x) * 180 / pi) % 360 %}
+                        {% set s = sqrt(x * x + y * y) %}
                       {% endif %}
                       {{ {'brightness': step_brightness,
-                          'xy_color': [(dawn_xy[0] + (x - dawn_xy[0]) * w) | round(4),
-                                       (dawn_xy[1] + (y - dawn_xy[1]) * w) | round(4)],
+                          'hs_color': [h | round(1), s | round(1)],
                           'transition': step_seconds} }}
                     {% else %}
                       {{ {'brightness': step_brightness, 'color_temp_kelvin': step_kelvin, 'transition': step_seconds} }}
