@@ -191,14 +191,15 @@ in {
         ];
       };
 
-      # Sunrise for Samu's lights: fades from off through deep orange (1000 K)
-      # to full brightness at 5000 K. Each step is sent at the start of its
+      # Sunrise for Samu's lights: fades from off to a faint deep pinkish red,
+      # blends into the colour of the rising sun (2000 K) by minute 3, and then
+      # follows the real sun: quickly whiter at first, levelling off towards
+      # 5000 K at full brightness. Each step is sent at the start of its
       # interval and fades for the whole interval, so the first step fades up
       # from off and the last fade ends exactly `duration` seconds after start.
-      # Brightness follows a power curve (dim for longer, as the eye perceives
-      # it); colour temperature rises by an even ratio per step, so it doesn't
-      # linger in deep red or rush through the warm tones. Stops when someone
-      # switches the lights off or changes their brightness.
+      # Brightness follows a power curve from the lamps' lowest visible level
+      # (dim for longer, as the eye perceives it). Stops when someone switches
+      # a lamp off or changes its brightness.
       samu_sunrise = {
         alias = "Samu's sunrise";
         icon = "mdi:weather-sunset-up";
@@ -207,9 +208,22 @@ in {
           target = "light.samu_s_lights";
           duration = 1800;
           steps = 30;
-          start_kelvin = 1000;
+          # Colour of the real sun as it rises: about 2000 K on the horizon,
+          # whitening quickly at first and then levelling off towards
+          # end_kelvin (exponential approach, time constant kelvin_tau of the
+          # time after the red dawn; 0.28: ~3500 K after 6 min, ~4500 K after
+          # 15 min).
+          start_kelvin = 2000;
           end_kelvin = 5000;
+          kelvin_tau = 0.28;
+          # Before that, a deep pinkish red (CIE xy) for the first
+          # dawn_seconds, blending into the sun curve by blend_end_seconds.
+          dawn_xy = [ 0.62 0.30 ];
+          dawn_seconds = 60;
+          blend_end_seconds = 180;
           end_brightness = 255;
+          # Lowest brightness the Innr lamps visibly show (tested 2026-12-09).
+          min_brightness = 2;
           gamma = 2.2;
         };
         sequence = [
@@ -231,9 +245,50 @@ in {
                 {
                   variables = {
                     i = "{{ repeat.index }}";
-                    step_brightness = "{{ [1, (end_brightness * (repeat.index / steps) ** gamma) | round(0) | int] | max }}";
-                    step_kelvin = "{{ (start_kelvin * (end_kelvin / start_kelvin) ** (repeat.index / steps)) | round(0) | int }}";
+                    step_brightness = "{{ (min_brightness + (end_brightness - min_brightness) * (repeat.index / steps) ** gamma) | round(0) | int }}";
+                    # Seconds from the start at which this step's fade ends.
+                    t = "{{ repeat.index * duration / steps }}";
                   };
+                }
+                {
+                  variables = {
+                    step_kelvin = ''
+                      {# The sun rises when the red dawn ends. #}
+                      {% set u = [0, (t - dawn_seconds) / (duration - dawn_seconds)] | max %}
+                      {% set f = (1 - e ** (-u / kelvin_tau)) / (1 - e ** (-1 / kelvin_tau)) %}
+                      {{ (start_kelvin + (end_kelvin - start_kelvin) * f) | round(0) | int }}
+                    '';
+                    # Share of the sun colour in the dawn blend, 0 to 1.
+                    w = "{{ [0, [1, (t - dawn_seconds) / (blend_end_seconds - dawn_seconds)] | min] | max }}";
+                  };
+                }
+                {
+                  # During the dawn blend, mix in CIE xy between dawn_xy and the
+                  # sun colour's point on the black-body curve (Kim et al.
+                  # approximation); afterwards, plain colour temperature.
+                  variables.step_settings = ''
+                    {% if t <= blend_end_seconds %}
+                      {% set T = step_kelvin %}
+                      {% if T <= 4000 %}
+                        {% set x = -266123900 / T ** 3 - 234358.9 / T ** 2 + 877.6956 / T + 0.179910 %}
+                      {% else %}
+                        {% set x = -3025846900 / T ** 3 + 2107037.9 / T ** 2 + 222.6347 / T + 0.240390 %}
+                      {% endif %}
+                      {% if T <= 2222 %}
+                        {% set y = -1.1063814 * x ** 3 - 1.34811020 * x ** 2 + 2.18555832 * x - 0.20219683 %}
+                      {% elif T <= 4000 %}
+                        {% set y = -0.9549476 * x ** 3 - 1.37418593 * x ** 2 + 2.09137015 * x - 0.16748867 %}
+                      {% else %}
+                        {% set y = 3.0817580 * x ** 3 - 5.87338670 * x ** 2 + 3.75112997 * x - 0.37001483 %}
+                      {% endif %}
+                      {{ {'brightness': step_brightness,
+                          'xy_color': [(dawn_xy[0] + (x - dawn_xy[0]) * w) | round(4),
+                                       (dawn_xy[1] + (y - dawn_xy[1]) * w) | round(4)],
+                          'transition': step_seconds} }}
+                    {% else %}
+                      {{ {'brightness': step_brightness, 'color_temp_kelvin': step_kelvin, 'transition': step_seconds} }}
+                    {% endif %}
+                  '';
                 }
                 {
                   "if" = [
@@ -264,11 +319,7 @@ in {
                   action = "script.light_set";
                   data = {
                     lights = "{{ target }}";
-                    settings = {
-                      brightness = "{{ step_brightness }}";
-                      color_temp_kelvin = "{{ step_kelvin }}";
-                      transition = "{{ step_seconds }}";
-                    };
+                    settings = "{{ step_settings }}";
                   };
                 }
                 {
