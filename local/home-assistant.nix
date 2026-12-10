@@ -319,6 +319,61 @@ in {
         ];
       };
 
+      # Starts the WiZ bulb's built-in "Wake-up" effect (scene.wake_up) in the
+      # bedroom, making sure it goes through: if the lamp is unreachable
+      # (WiFi), waits up to 15 minutes for it; then sends the scene until the
+      # lamp reports on, every 15 s for up to 5 minutes. Never resends once
+      # the lamp is on, so a running wake-up isn't restarted.
+      bedroom_wake_up = {
+        alias = "Bedroom wake-up";
+        icon = "mdi:weather-sunset-up";
+        mode = "single";
+        sequence = [
+          {
+            "if" = [
+              {
+                condition = "state";
+                entity_id = "light.bedroom";
+                state = [ "unavailable" "unknown" ];
+              }
+            ];
+            "then" = [
+              {
+                wait_template = "{{ states('light.bedroom') not in ['unavailable', 'unknown'] }}";
+                timeout.minutes = 15;
+                continue_on_timeout = false;
+              }
+            ];
+          }
+          {
+            condition = "template";
+            value_template = "{{ not is_state('light.bedroom', 'on') }}";
+          }
+          {
+            repeat = {
+              sequence = [
+                {
+                  action = "scene.turn_on";
+                  target.entity_id = "scene.wake_up";
+                  continue_on_error = true;
+                }
+                {
+                  wait_template = "{{ is_state('light.bedroom', 'on') }}";
+                  timeout.seconds = 15;
+                  continue_on_timeout = true;
+                }
+              ];
+              until = [
+                {
+                  condition = "template";
+                  value_template = "{{ is_state('light.bedroom', 'on') or repeat.index >= 20 }}";
+                }
+              ];
+            };
+          }
+        ];
+      };
+
       # Evening fade-out of Samu's night light, 20:00 to 20:59: brightness
       # follows the same 2.2 gamma curve as the sunrise, in reverse, from
       # start_brightness down to the lamps' lowest visible level (2; 1 looks
@@ -615,26 +670,40 @@ in {
       ### Bedroom ###
       ###############
       {
+        # Starts the bedroom wake-up at 06:30, or right after a Home Assistant
+        # start until 06:45 if it was down at 06:30. Skipped if the lamp is
+        # already on or the wake-up already ran today; the script waits for an
+        # unreachable lamp and retries until the lamp is on.
         alias = "Bedroom morning on";
         mode = "single";
         triggers = [
           {
             trigger = "time";
             at = "06:30:00";
+            id = "time";
+          }
+          {
+            trigger = "homeassistant";
+            event = "start";
+            id = "start";
           }
         ];
         conditions = [
           {
-            condition = "state";
-            entity_id = "light.bedroom";
-            state = "off";
-            for = { hours = 0; minutes = 1; seconds = 0; };
+            condition = "template";
+            value_template = ''
+              {% set last = state_attr('script.bedroom_wake_up', 'last_triggered') %}
+              {{ (trigger.id == 'time'
+                  or today_at('06:30') <= now() < today_at('06:45'))
+                 and not is_state('light.bedroom', 'on')
+                 and (last is none or as_local(last).date() != now().date()) }}
+            '';
           }
         ];
         actions = [
           {
-            action = "scene.turn_on";
-            target.entity_id = "scene.wake_up";
+            action = "script.turn_on";
+            target.entity_id = "script.bedroom_wake_up";
           }
         ];
       }
