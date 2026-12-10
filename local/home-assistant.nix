@@ -375,8 +375,9 @@ in {
       };
 
       # Evening fade-out of Samu's night light, 20:00 to 20:59: brightness
-      # follows the same 2.2 gamma curve as the sunrise, in reverse, from
-      # start_brightness down to the lamps' lowest visible level (2; 1 looks
+      # follows the same 2.2 gamma curve as the sunrise, in reverse, from the
+      # lamps' brightness at 20:00 (or start_brightness if they are off or at
+      # manual_above or brighter then) down to the lamps' lowest visible level (2; 1 looks
       # off on these lamps), then the lights go off. One step per minute that
       # fades for the whole minute. A step only ever lowers the brightness: it
       # is skipped if the lights are off, already at or below the step's
@@ -402,6 +403,14 @@ in {
             variables = {
               step_seconds = "{{ duration / steps }}";
               start_ts = "{{ as_timestamp(now()) }}";
+              # Fade from the lamps' brightness at the start, so a dim night
+              # light still fades for the whole hour; start_brightness if
+              # they are off or bright then.
+              start_level = ''
+                {% set b = state_attr(target, 'brightness') %}
+                {{ b | int if is_state(target, 'on') and b is not none and min_brightness < b | int < manual_above
+                   else start_brightness }}
+              '';
             };
           }
           {
@@ -411,7 +420,7 @@ in {
                 {
                   variables = {
                     i = "{{ repeat.index }}";
-                    step_brightness = "{{ (min_brightness + (start_brightness - min_brightness) * (1 - repeat.index / steps) ** gamma) | round(0) | int }}";
+                    step_brightness = "{{ (min_brightness + (start_level - min_brightness) * (1 - repeat.index / steps) ** gamma) | round(0) | int }}";
                   };
                 }
                 {
