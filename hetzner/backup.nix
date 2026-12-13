@@ -14,6 +14,21 @@ let
     "/var/lib/audiobookshelf:audiobookshelf"
     "/var/lib/openclaw:openclaw"
   ];
+
+  # backup-daily and backup-daily-postgres pause a running duperemove: its
+  # dedupe calls hold btrfs locks, and together with the daily rsync that
+  # stalled the disk for hours (2026-12-13). A stopped process keeps its
+  # state and continues where it was once resumed.
+  systemctl = "${pkgs.systemd}/bin/systemctl";
+  pauseDuperemove = "-${systemctl} kill --signal=SIGSTOP backup-duperemove.service";
+  resumeDuperemove = "-${systemctl} kill --signal=SIGCONT backup-duperemove.service";
+  # backup-daily-postgres runs (and resumes duperemove) only after a
+  # successful backup-daily, so a failed one resumes it itself.
+  resumeDuperemoveOnFailure = pkgs.writeShellScript "resume-duperemove-on-failure" ''
+    if [ "$SERVICE_RESULT" != success ]; then
+      ${systemctl} kill --signal=SIGCONT backup-duperemove.service || true
+    fi
+  '';
 in {
   systemd.timers."backup-daily" = {
     wantedBy = [ "timers.target" ];
@@ -149,6 +164,8 @@ in {
     serviceConfig = {
       Type = "oneshot";
       User = "root";
+      ExecStartPre = pauseDuperemove;
+      ExecStopPost = resumeDuperemoveOnFailure;
     };
     unitConfig = {
       OnSuccess = "backup-daily-postgres.service";
@@ -168,6 +185,8 @@ in {
     serviceConfig = {
       Type = "oneshot";
       User = "postgres";
+      # "+": run as root, since User= is postgres.
+      ExecStopPost = "+${resumeDuperemove}";
     };
     unitConfig = {
       OnSuccess = "backup-daily-move-latest.service";
@@ -315,6 +334,12 @@ in {
       set -o errexit
       set -o nounset
       set -o pipefail
+
+      # Started while a daily backup runs, it would not be paused.
+      while ${systemctl} is-active --quiet backup-daily.service \
+        || ${systemctl} is-active --quiet backup-daily-postgres.service; do
+        ${pkgs.coreutils}/bin/sleep 60
+      done
 
       readonly STATE_DIR="/backup/duperemove"
       readonly HASHFILE="$STATE_DIR/hashes.sqlite"
