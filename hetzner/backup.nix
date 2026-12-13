@@ -298,15 +298,82 @@ in {
     };
   };
 
+  # Deduplicates only what is new: whole files whose content changed since
+  # the previous monthly backup (everything else is a hard link of a file
+  # deduplicated before), matched against the files hashed in earlier runs.
+  # The first run, with no hash file yet, hashes the newest monthly backup in
+  # full; each yearly backup is hashed in full once. Yearly backups are never
+  # pruned, so their hashes keep old content matchable after the monthly
+  # backups it was first hashed in are pruned. Only whole-file duplicates are
+  # found (only_whole_files): far cheaper than block matching, and copied or
+  # renamed files are what backups gain from.
   systemd.services."backup-duperemove" = {
+    # A rebuild must not kill a dedupe run that may take hours.
+    restartIfChanged = false;
     script = ''
       set -eu
       set -o errexit
       set -o nounset
       set -o pipefail
-      
+
+      readonly STATE_DIR="/backup/duperemove"
+      readonly HASHFILE="$STATE_DIR/hashes.sqlite"
+      readonly LIST="$STATE_DIR/files.txt"
+      ${pkgs.coreutils}/bin/mkdir -p "$STATE_DIR"
+
+      if [ ! -e "$HASHFILE" ]; then
+        # The done-markers below describe what the hash file holds.
+        ${pkgs.coreutils}/bin/rm -f "$STATE_DIR/done-monthly" "$STATE_DIR/done-yearly"
+      fi
+      ${pkgs.coreutils}/bin/touch "$STATE_DIR/done-yearly"
+
+      MONTHLIES=()
+      if [ -d /backup/monthly ]; then
+        readarray -t MONTHLIES < <(${pkgs.coreutils}/bin/ls /backup/monthly | ${pkgs.coreutils}/bin/sort)
+      fi
+      SELECT_ARGS=()
+      NEWEST=""
+      if [ ''${#MONTHLIES[@]} -gt 0 ]; then
+        NEWEST="''${MONTHLIES[-1]}"
+        DONE="$(${pkgs.coreutils}/bin/cat "$STATE_DIR/done-monthly" 2>/dev/null || true)"
+        if [ "$DONE" = "$NEWEST" ]; then
+          echo "Monthly backup $NEWEST already deduplicated"
+        elif [ ''${#MONTHLIES[@]} -gt 1 ] && [ "$DONE" = "''${MONTHLIES[-2]}" ]; then
+          echo "Monthly backup $NEWEST: files changed since ''${MONTHLIES[-2]}"
+          SELECT_ARGS+=(--new "/backup/monthly/$NEWEST" --prev "/backup/monthly/''${MONTHLIES[-2]}")
+        else
+          # First run, or a monthly backup was missed: its changes are
+          # not in the hash file, so the newest one is hashed in full.
+          echo "Monthly backup $NEWEST: all files"
+          SELECT_ARGS+=(--full "/backup/monthly/$NEWEST")
+        fi
+      fi
+
+      NEW_YEARLIES=()
+      for DIR in /backup/yearly/*; do
+        [ -d "$DIR" ] || continue
+        if ! ${pkgs.gnugrep}/bin/grep -qxF "$DIR" "$STATE_DIR/done-yearly"; then
+          echo "Yearly backup $DIR: all files"
+          SELECT_ARGS+=(--full "$DIR")
+          NEW_YEARLIES+=("$DIR")
+        fi
+      done
+
+      if [ ''${#SELECT_ARGS[@]} -eq 0 ]; then
+        echo "Nothing new to deduplicate"
+        exit 0
+      fi
+
+      ${pkgs.python3}/bin/python3 ${./duperemove-select.py} "''${SELECT_ARGS[@]}" > "$LIST"
       echo "Running duperemove"
-      ${pkgs.coreutils}/bin/nice -n 10 ${pkgs.duperemove}/bin/duperemove -rhd --hashfile /backup/duperemove_hashfile /backup/monthly /backup/yearly
+      ${pkgs.coreutils}/bin/nice -n 10 ${pkgs.duperemove}/bin/duperemove -dh \
+        --dedupe-options=only_whole_files --hashfile "$HASHFILE" - < "$LIST"
+
+      [ -z "$NEWEST" ] || echo "$NEWEST" > "$STATE_DIR/done-monthly"
+      if [ ''${#NEW_YEARLIES[@]} -gt 0 ]; then
+        printf '%s\n' "''${NEW_YEARLIES[@]}" >> "$STATE_DIR/done-yearly"
+      fi
+      ${pkgs.coreutils}/bin/rm -f "$LIST"
     '';
     serviceConfig = {
       # Limit the logical volume before RAID splits requests across its disks.
