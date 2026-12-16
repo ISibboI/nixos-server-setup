@@ -401,11 +401,13 @@ in {
       ${pkgs.coreutils}/bin/rm -f "$LIST"
     '';
     serviceConfig = {
-      # Limit the logical volume before RAID splits requests across its disks.
-      IOReadBandwidthMax = "/dev/mapper/vg0-root0 12M";
-      IOWriteBandwidthMax = "/dev/mapper/vg0-root0 4M";
-      IOReadIOPSMax = "/dev/mapper/vg0-root0 30";
-      IOWriteIOPSMax = "/dev/mapper/vg0-root0 15";
+      # No I/O bandwidth or IOPS cap: capped at 30 read IOPS, the dedupe
+      # phase managed about 90 duplicate groups an hour, since every dedupe
+      # call waits on the cap while holding btrfs locks. Uncapped (tested
+      # 2026-12-16) it did 1,000-2,000 groups a minute while btrfs commits
+      # stayed under 10 s and other services waited on I/O mostly under 5%
+      # of the time. nice (also lowering its I/O priority) and the pause
+      # during the daily backup keep it out of the way.
       Type = "oneshot";
       User = "root";
     };
