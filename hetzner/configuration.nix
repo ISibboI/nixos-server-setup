@@ -497,6 +497,10 @@ in {
     # Synapse generates this file on first start if it does not exist.
     settings.registration_shared_secret_path = "/var/lib/matrix-synapse/registration_shared_secret";
   };
+  # Synapse can take minutes to start when the disk is busy. With the default
+  # 90 s, systemd killed it again and again after a PostgreSQL restart
+  # (2026-12-17), keeping Matrix down for 8 minutes.
+  systemd.services.matrix-synapse.serviceConfig.TimeoutStartSec = "10min";
 
   # Nextcloud
   services.nextcloud = {
