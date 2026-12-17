@@ -1,4 +1,4 @@
-# Container apps (Endurain, Reitti, OpenClaw, OpenTodo, copyparty) plus the
+# Container apps (Endurain, Reitti, OpenClaw, OpenTodo, openNutrition, copyparty) plus the
 # host-side databases they use. Each app is its own compose project from
 # ./<app>.yaml, run by its own app-<app>.service, so apps can be restarted
 # independently: systemctl restart app-openclaw. PostgreSQL itself is
@@ -35,6 +35,10 @@ let
       requires = [ "openclaw-secrets.service" ];
     };
     opentodo = { };
+    opennutrition = {
+      after = [ "postgresql.service" ];
+      requires = [ "apps-db-setup.service" ];
+    };
     copyparty-openclaw = { };
   };
 
@@ -44,6 +48,7 @@ let
   domain = config.networking.domain;
   composeEnv = pkgs.writeText "compose.env" ''
     OPENTODO_HOST=https://todo.${domain}
+    OPENNUTRITION_HOST=https://nutrition.${domain}
     ENDURAIN_HOST=https://endurain.${domain}
     MATRIX_HOMESERVER=https://matrix.${domain}
     MATRIX_USER_ID=@openclaw:${domain}
@@ -73,6 +78,8 @@ let
   dbRoles = {
     endurain = "DB_PASSWORD";
     reitti = "POSTGIS_PASSWORD";
+    # Rewritten below: openNutrition only reads a complete DATABASE_URL.
+    opennutrition = "OPENNUTRITION_DB_PASSWORD";
   };
   dbNames = builtins.attrNames dbRoles;
 
@@ -152,6 +159,10 @@ in {
           cd /var/lib/apps-secrets
           ${lib.concatStrings (lib.mapAttrsToList setPassword dbRoles)}
           ${psql} -v ON_ERROR_STOP=1 -d reitti -c 'CREATE EXTENSION IF NOT EXISTS postgis;'
+          printf 'DATABASE_URL=postgres://opennutrition:%s@host.docker.internal:5432/opennutrition\n' \
+            "$(cat opennutrition-db-password)" > opennutrition-db.env
+          # The app's first migration creates it too, but only a superuser may.
+          ${psql} -v ON_ERROR_STOP=1 -d opennutrition -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm;'
         '';
       };
 
@@ -253,6 +264,8 @@ in {
     # gog's GOG_HOME (OAuth client JSON, encrypted token keyring).
     "d /var/lib/openclaw/gog 0700 1000 1000 -"
     "d /var/lib/opentodo 0700 65532 65532 -"
+    # openNutrition runs as UID 999 (app); meal photos users choose to keep.
+    "d /var/lib/opennutrition 0700 999 999 -"
     "d /var/lib/copyparty-openclaw 0700 1000 1000 -"
   ];
 }

@@ -427,6 +427,18 @@ in {
         };
       };
 
+      # openNutrition (apps/opennutrition.yaml)
+      "nutrition.${config.networking.domain}" = base {
+        "/" = {
+          proxyPass = "http://127.0.0.1:8087";
+          proxyWebsockets = true;
+          # Meal photos, MAX_UPLOAD_MB is 10 by default.
+          extraConfig = ''
+            client_max_body_size 12M;
+          '';
+        };
+      };
+
       # Astra: copyparty for OpenClaw's workspace (apps/compose.yaml)
       "astra.${config.networking.domain}" = base {
         "/" = {

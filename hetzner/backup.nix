@@ -13,6 +13,7 @@ let
     "/var/lib/endurain:endurain"
     "/var/lib/audiobookshelf:audiobookshelf"
     "/var/lib/openclaw:openclaw"
+    "/var/lib/opennutrition:opennutrition"
   ];
 
   # backup-daily and backup-daily-postgres pause a running duperemove: its
