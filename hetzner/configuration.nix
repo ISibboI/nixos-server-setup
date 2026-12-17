@@ -176,18 +176,6 @@ in {
     secrets.root_ssh_key
   ];
 
-  # Storage for games that the laptop and the desktop mount over SSHFS and run
-  # from there, to save space on their disks. Not backed up: the games can be downloaded again.
-  users.users.games = {
-    isNormalUser = true;
-    home = "/home/games";
-    createHome = true;
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAQdSWKs16MSFGA0u6qfXK/fXSTBO70JH+5mjgOT+aT sibbo@sibbo-laptop"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJoGSPxbw1yLNkBnoNVxojXGMboftfwvs5TD5z6RqOj3 sibbo@sibbo-desktop"
-    ];
-  };
-
   services.openssh = {
     enable = true;
     # Require public key authentication for better security.
