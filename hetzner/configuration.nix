@@ -176,6 +176,25 @@ in {
     secrets.root_ssh_key
   ];
 
+  # Storage for games that the laptop and the desktop mount over SSHFS and run
+  # from there, to save space on their disks. Not backed up: the games can be downloaded again.
+  users.users.games = {
+    isNormalUser = true;
+    # Fixed UID away from 1000, which many Docker images run as (OpenClaw, ...);
+    # sharing it would give this login the containers' files on the host and vice versa.
+    uid = 2000;
+    # Not needed: this user runs no rootless containers.
+    autoSubUidGidRange = false;
+    home = "/home/games";
+    createHome = true;
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAQdSWKs16MSFGA0u6qfXK/fXSTBO70JH+5mjgOT+aT sibbo@sibbo-laptop"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJoGSPxbw1yLNkBnoNVxojXGMboftfwvs5TD5z6RqOj3 sibbo@sibbo-desktop"
+    ];
+  };
+  # Keep everything under /home/games owned by games, e.g. files left from the old UID.
+  systemd.tmpfiles.rules = [ "Z /home/games - games users -" ];
+
   services.openssh = {
     enable = true;
     # Require public key authentication for better security.
