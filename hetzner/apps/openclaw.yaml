@@ -34,7 +34,7 @@ services:
         RUN tar -xzf /tmp/routing.tar.gz --strip-components=1
         RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/build/target \
             touch src/*.rs && cargo build -j 2 --locked --release && cp target/release/unified-routing-mcp /usr/local/bin/
-        FROM ghcr.io/openclaw/openclaw:2026.12.1@sha256:0085050fc72d6c4388e1369d189e849a2bce66390134cdd7ddf5568ddda27541
+        FROM ghcr.io/openclaw/openclaw:2026.12.15@sha256:53a39786e380ae9766459d790b593905bd39744edbb736e38de6da295df2f7d2
         USER root
         # Linker, libc headers and pkg-config/OpenSSL for common crates.
         RUN apt-get update \

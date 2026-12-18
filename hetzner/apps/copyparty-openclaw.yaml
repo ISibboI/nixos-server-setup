@@ -7,7 +7,7 @@ name: copyparty-openclaw
 
 services:
   copyparty-openclaw:
-    image: copyparty/ac:1.20.28@sha256:75c58da287339fc4fd93974b4f19b72a2e7efe5431edf405b4b3295f0662a711
+    image: copyparty/ac:1.20.29@sha256:49ce86721f5506dbc4338c565a9a078c93d3ea5d582bfce6b2f0575cffa7b9b1
     container_name: copyparty-openclaw
     restart: unless-stopped
     user: "1000:1000"

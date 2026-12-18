@@ -10,7 +10,7 @@ name: reitti
 
 services:
   reitti:
-    image: dedicatedcode/reitti:5.12.0@sha256:21ec8bf319ed6d542617e026dd21605fdc9c41799431a4650a0c3087db40673c
+    image: dedicatedcode/reitti:5.14.1@sha256:fd811153c93ff9ff39b9c3ba8f6c306f14e05695bc5450e248a2e1b71734d455
     container_name: reitti
     restart: unless-stopped
     env_file:
@@ -36,7 +36,7 @@ services:
       - apps
 
   reitti-tile-cache:
-    image: dedicatedcode/reitti-tile-cache:5.12.0@sha256:851662e184a9c2b88dc1758a9098dc565cccfa252512abce1b43a75faac156c2
+    image: dedicatedcode/reitti-tile-cache:5.14.1@sha256:7cf70ac8b8254c7b4e032dd725bcbce693b5609ee52e285c35396d1aae129825
     container_name: reitti-tile-cache
     restart: unless-stopped
     volumes:
