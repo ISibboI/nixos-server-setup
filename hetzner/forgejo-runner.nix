@@ -60,8 +60,9 @@ in {
       };
       cache = {
         enabled = true;
-        # The proxy jobs talk to, on the CI network's gateway; the cache server
-        # itself only listens on localhost (random port).
+        # Jobs talk to the cache proxy at the CI network's gateway. Proxy and
+        # cache server (random port) listen on all interfaces; the firewall
+        # only lets the proxy port through, and only from the CI bridge.
         host = network.gateway;
         proxy_port = cacheProxyPort;
       };
