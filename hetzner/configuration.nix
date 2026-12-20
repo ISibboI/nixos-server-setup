@@ -22,6 +22,8 @@ in {
       ./regular-jobs.nix
       # Container apps (Endurain, Reitti) and their databases.
       ./apps
+      # Forgejo Actions runner.
+      ./forgejo-runner.nix
       # Mailserver.
       (builtins.fetchTarball {
         # Pick a release version you are interested in and set its hash, e.g.
