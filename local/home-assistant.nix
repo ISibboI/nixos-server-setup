@@ -40,6 +40,54 @@ in {
       }
     ];
 
+    # Dew points for the Zigbee temperature/humidity sensors, which (unlike
+    # the RuuviTags via radd) report none of their own. Same Magnus formula
+    # over water as radd (src/dewpoint.rs): a = 17.62, b = 243.12 °C. No frost
+    # points: these are all heated rooms, so the dew point stays above 0 °C.
+    template = [
+      {
+        sensor = map (room: {
+          name = "${room.name} dewpoint";
+          unique_id = "${room.id}_dewpoint";
+          device_class = "temperature";
+          state_class = "measurement";
+          unit_of_measurement = "°C";
+          availability = "{{ has_value('${room.temperature}') and states('${room.humidity}') | float(0) > 0 }}";
+          state = ''
+            {% set t = states('${room.temperature}') | float %}
+            {% set rh = states('${room.humidity}') | float %}
+            {% set g = 17.62 * t / (243.12 + t) + log(rh / 100) %}
+            {{ (243.12 * g / (17.62 - g)) | round(1) }}
+          '';
+        }) [
+          {
+            name = "Living room";
+            id = "living_room";
+            temperature = "sensor.ewelink_snzb_02p_temperature";
+            humidity = "sensor.ewelink_snzb_02p_humidity";
+          }
+          {
+            name = "Samu's room";
+            id = "samu_s_room";
+            temperature = "sensor.sensor_samu_s_room_temperature";
+            humidity = "sensor.sensor_samu_s_room_humidity";
+          }
+          {
+            name = "Ilona's room";
+            id = "ilona_s_room";
+            temperature = "sensor.ewelink_snzb_02p_temperature_2";
+            humidity = "sensor.ewelink_snzb_02p_humidity_2";
+          }
+          {
+            name = "Bathroom";
+            id = "upper_bathroom";
+            temperature = "sensor.sensor_bathroom_temperature";
+            humidity = "sensor.sensor_bathroom_humidity";
+          }
+        ];
+      }
+    ];
+
     # Last colour preset (mired) sent by Sebastian's switch. Its two colour
     # arrows step through the same preset cycle in opposite directions, so the
     # direction of a press is only visible relative to the previous preset.
