@@ -547,6 +547,12 @@ in {
     };
 
   };
+  # Local senders are user@<fqdn>, a domain without SPF or DKIM, so Gmail
+  # rejects their mail. Send it as user@<domain> instead, which passes SPF.
+  services.postfix.settings.main.sender_canonical_maps =
+    "regexp:${pkgs.writeText "sender-canonical" ''
+      /^(.+)@${lib.escapeRegex config.mailserver.fqdn}$/ ''${1}@${config.networking.domain}
+    ''}";
 
   # Grocy
   services.grocy = {
