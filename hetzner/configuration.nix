@@ -162,8 +162,13 @@ in {
   # We do not worry about plugging disks into the wrong machine because
   # we will never exchange disks between machines, so we tell mdadm to
   # ignore the homehost entirely.
+  #
+  # MAILADDR makes mdmonitor mail an alert when an array degrades or a disk
+  # fails; without MAILADDR or PROGRAM, mdmonitor refuses to start.
   boot.swraid.mdadmConf = ''
     HOMEHOST <ignore>
+    MAILADDR sibbo@${config.networking.domain}
+    MAILFROM mdmonitor@${config.networking.domain}
   '';
   boot.swraid.enable = true;
 
