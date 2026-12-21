@@ -8,6 +8,9 @@
 #   server is busy, CI gets what the services and other work leave over.
 # - Jobs get no Docker socket (docker_host "-") and no privileged mode.
 # - The runner's cache server (actions/cache, rust-cache) is on.
+# - All jobs run in one local image, tktie-ci, built from ci-image/Dockerfile:
+#   node:22-bookworm plus what our jobs need. It is rebuilt when the
+#   Dockerfile changes (on switch) and weekly with a fresh base image.
 #
 # Registration uses a shared secret, no clicking in the web UI:
 # forgejo-runner-secret.service generates it once, registers it with Forgejo
@@ -33,6 +36,21 @@ let
     gateway = "172.31.0.1";
   };
   cacheProxyPort = 4011;
+
+  ciImage = "tktie-ci:latest";
+  # Builds the job image from the Dockerfile (pulling the newest base image)
+  # and removes the versions it replaced.
+  buildCiImage = pkgs.writeShellScript "build-ci-image" ''
+    set -euo pipefail
+    ${docker} build --pull -t ${ciImage} ${./ci-image}
+    ${docker} image prune -f --filter label=de.tktie.ci-image=true
+  '';
+  buildServiceConfig = {
+    Type = "oneshot";
+    ExecStart = buildCiImage;
+    Nice = 10;
+    IOSchedulingClass = "idle";
+  };
 in {
   services.forgejo-runner.instances.tktie = {
     enable = true;
@@ -46,8 +64,8 @@ in {
       runner = {
         capacity = 2;
         labels = [
-          "ubuntu-latest:docker://node:22-bookworm"
-          "debian-latest:docker://node:22-bookworm"
+          "ubuntu-latest:docker://${ciImage}"
+          "debian-latest:docker://${ciImage}"
         ];
       };
       container = {
@@ -55,6 +73,8 @@ in {
         privileged = false;
         docker_host = "-";
         valid_volumes = [ ];
+        # The job image only exists locally; never try to pull it.
+        force_pull = false;
         # Swap counts against --memory-swap, so 8g/8g means no swap on top.
         options = "--cpus=3 --memory=8g --memory-swap=8g --cgroup-parent=ci.slice";
       };
@@ -97,8 +117,31 @@ in {
     };
 
     forgejo-runner-tktie = {
-      after = [ "forgejo-runner-secret.service" "docker-ci-network.service" ];
+      after = [ "forgejo-runner-secret.service" "docker-ci-network.service" "ci-image.service" ];
       requires = [ "forgejo-runner-secret.service" "docker-ci-network.service" ];
+      # Wants, not Requires: rebuilding the image must not restart the runner.
+      wants = [ "ci-image.service" ];
+    };
+
+    # Builds the job image at boot and again whenever the Dockerfile changes.
+    ci-image = {
+      description = "Build the Forgejo Actions job image";
+      after = [ "docker.service" "network-online.target" ];
+      requires = [ "docker.service" ];
+      wants = [ "network-online.target" ];
+      wantedBy = [ "multi-user.target" ];
+      restartTriggers = [ ./ci-image ];
+      serviceConfig = buildServiceConfig // { RemainAfterExit = true; };
+    };
+
+    # Weekly rebuild with a fresh base image and packages. A separate unit,
+    # because the timer can't re-run ci-image while it stays active.
+    ci-image-update = {
+      description = "Weekly rebuild of the Forgejo Actions job image";
+      after = [ "docker.service" "network-online.target" ];
+      requires = [ "docker.service" ];
+      wants = [ "network-online.target" ];
+      serviceConfig = buildServiceConfig;
     };
 
     docker-ci-network = {
@@ -116,6 +159,16 @@ in {
             -o com.docker.network.bridge.name=${network.bridge} \
             ${network.name}
       '';
+    };
+  };
+
+  # Sunday morning, after the nightly backups.
+  systemd.timers.ci-image-update = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "Sun 04:00";
+      RandomizedDelaySec = "1h";
+      Persistent = true;
     };
   };
 
