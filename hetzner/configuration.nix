@@ -539,6 +539,13 @@ in {
       };
     };
 
+    # Local mail to root (cron, system services) is addressed to
+    # root@<fqdn>. There is no local delivery (mydestination is empty), so
+    # without this it bounces. Forward it to the inbox that is actually read.
+    forwards = {
+      "root@${config.mailserver.fqdn}" = "isibboi@gmail.com";
+    };
+
   };
 
   # Grocy
