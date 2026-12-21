@@ -173,6 +173,14 @@ in {
   '';
   boot.swraid.enable = true;
 
+  # Swap is a RAID1 of sda3 and sdb3, so a failing disk does not take
+  # swapped-out memory with it. The partitions have the "Linux RAID" GPT type,
+  # so systemd-gpt-auto-generator does not activate them as plain swap.
+  # nofail: do not block boot if the array cannot be assembled.
+  swapDevices = [
+    { device = "/dev/disk/by-label/swap"; options = [ "nofail" ]; }
+  ];
+
   networking.nameservers = [ "8.8.8.8" "1.1.1.1" ];
 
   # No root password.
