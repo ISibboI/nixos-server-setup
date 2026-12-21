@@ -675,6 +675,61 @@ in {
     };
 
     "automation manual" = [
+      ################
+      ### Freezers ###
+      ################
+      {
+        # Pushes an alarm to Sebastian's phone when a freezer has been warmer
+        # than -10 °C for 15 minutes (short rises from opening the door don't
+        # count), or when its RuuviTag has stopped reporting for 30 minutes.
+        alias = "Freezer alarm";
+        mode = "parallel";
+        triggers = [
+          {
+            trigger = "numeric_state";
+            entity_id = [
+              "sensor.ruuvitag_cb346c_ruuvitag_rawv2_tempc" # Freezer
+              "sensor.ruuvitag_37a169_ruuvitag_rawv2_tempc" # Basement freezer
+            ];
+            above = -10;
+            for = { hours = 0; minutes = 15; seconds = 0; };
+            id = "warm";
+          }
+          {
+            trigger = "state";
+            entity_id = [
+              "sensor.ruuvitag_cb346c_ruuvitag_rawv2_tempc"
+              "sensor.ruuvitag_37a169_ruuvitag_rawv2_tempc"
+            ];
+            to = [ "unavailable" "unknown" ];
+            for = { hours = 0; minutes = 30; seconds = 0; };
+            id = "silent";
+          }
+        ];
+        actions = [
+          {
+            action = "notify.sebastian_s_phone";
+            data = {
+              title = "{{ area_name(trigger.entity_id) }} alarm";
+              message = ''
+                {% if trigger.id == 'warm' %}
+                  {{ area_name(trigger.entity_id) }} is at {{ states(trigger.entity_id) }} °C (above -10 °C for 15 min).
+                {% else %}
+                  {{ area_name(trigger.entity_id) }} sensor has not reported for 30 min.
+                {% endif %}
+              '';
+              # Android: deliver immediately and use the alarm channel, so it
+              # makes a sound even when normal notifications are quiet.
+              data = {
+                priority = "high";
+                ttl = 0;
+                channel = "alarm_stream";
+              };
+            };
+          }
+        ];
+      }
+
       ###############
       ### Bedroom ###
       ###############
