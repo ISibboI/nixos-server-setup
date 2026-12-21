@@ -164,10 +164,11 @@ in {
   # ignore the homehost entirely.
   #
   # MAILADDR makes mdmonitor mail an alert when an array degrades or a disk
-  # fails; without MAILADDR or PROGRAM, mdmonitor refuses to start.
+  # fails (to the Gmail inbox that is actually read); without MAILADDR or
+  # PROGRAM, mdmonitor refuses to start.
   boot.swraid.mdadmConf = ''
     HOMEHOST <ignore>
-    MAILADDR sibbo@${config.networking.domain}
+    MAILADDR isibboi@gmail.com
     MAILFROM mdmonitor@${config.networking.domain}
   '';
   boot.swraid.enable = true;
