@@ -24,6 +24,8 @@ in {
       ./apps
       # Forgejo Actions runner.
       ./forgejo-runner.nix
+      # Its scratch disk and Docker daemon.
+      ./ci-disk.nix
       # Mailserver.
       (builtins.fetchTarball {
         # Pick a release version you are interested in and set its hash, e.g.

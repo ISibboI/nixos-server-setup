@@ -8,6 +8,10 @@
 #   server is busy, CI gets what the services and other work leave over.
 # - Jobs get no Docker socket (docker_host "-") and no privileged mode.
 # - The runner's cache server (actions/cache, rust-cache) is on.
+# - Jobs run in their own Docker daemon (docker-ci, /run/docker-ci.sock), whose
+#   storage is the RAM-cached scratch disk /srv/ci, together with the runner's
+#   caches; see ci-disk.nix. The apps' Docker daemon is not involved. The CI
+#   daemon manages no firewall rules; the NAT rule for the CI network is here.
 # - All jobs run in one local image, tktie-ci, built from ci-image/Dockerfile:
 #   node:22-bookworm plus what our jobs need. It is rebuilt when the
 #   Dockerfile changes (on switch) and weekly with a fresh base image.
@@ -21,6 +25,8 @@
 
 let
   docker = "${config.virtualisation.docker.package}/bin/docker";
+  # The CI Docker daemon from ci-disk.nix.
+  dockerHost = "unix:///run/docker-ci.sock";
   forgejo = config.services.forgejo;
 
   # First 16 characters of the shared secret (not secret) and the UUID the
@@ -50,12 +56,15 @@ let
     ExecStart = buildCiImage;
     Nice = 10;
     IOSchedulingClass = "idle";
+    Environment = "DOCKER_HOST=${dockerHost}";
   };
 in {
   services.forgejo-runner.instances.tktie = {
     enable = true;
-    # Podman is enabled on this host for other things; jobs use Docker only.
+    # Jobs use the CI Docker daemon (docker-ci), not the apps' Docker or the
+    # host's Podman; the service settings for it are below.
     runtimes.podman = false;
+    runtimes.docker = false;
     settings = {
       server.connections.default = {
         url = "https://forgejo.${config.networking.domain}/";
@@ -117,19 +126,32 @@ in {
     };
 
     forgejo-runner-tktie = {
-      after = [ "forgejo-runner-secret.service" "docker-ci-network.service" "ci-image.service" ];
+      after = [
+        "forgejo-runner-secret.service" "docker-ci.service"
+        "docker-ci-network.service" "ci-image.service"
+      ];
       requires = [ "forgejo-runner-secret.service" "docker-ci-network.service" ];
+      # Stops with the CI daemon, and starts again with it.
+      bindsTo = [ "docker-ci.service" ];
+      wantedBy = [ "docker-ci.service" ];
       # Wants, not Requires: rebuilding the image must not restart the runner.
       wants = [ "ci-image.service" ];
+      environment.DOCKER_HOST = dockerHost;
+      serviceConfig = {
+        SupplementaryGroups = [ "docker-ci" ];
+        # Action and cache-server caches on the scratch disk (ci-disk.nix).
+        BindPaths = [ "/srv/ci/runner:/var/lib/forgejo-runner/tktie/.cache" ];
+      };
     };
 
     # Builds the job image at boot and again whenever the Dockerfile changes.
     ci-image = {
       description = "Build the Forgejo Actions job image";
-      after = [ "docker.service" "network-online.target" ];
-      requires = [ "docker.service" ];
+      after = [ "docker-ci.service" "network-online.target" ];
+      # The scratch disk starts empty: build again whenever the CI daemon starts.
+      bindsTo = [ "docker-ci.service" ];
       wants = [ "network-online.target" ];
-      wantedBy = [ "multi-user.target" ];
+      wantedBy = [ "docker-ci.service" ];
       restartTriggers = [ ./ci-image ];
       serviceConfig = buildServiceConfig // { RemainAfterExit = true; };
     };
@@ -138,16 +160,19 @@ in {
     # because the timer can't re-run ci-image while it stays active.
     ci-image-update = {
       description = "Weekly rebuild of the Forgejo Actions job image";
-      after = [ "docker.service" "network-online.target" ];
-      requires = [ "docker.service" ];
+      after = [ "docker-ci.service" "network-online.target" ];
+      requisite = [ "docker-ci.service" ];
       wants = [ "network-online.target" ];
       serviceConfig = buildServiceConfig;
     };
 
     docker-ci-network = {
       description = "Docker network for Forgejo Actions jobs";
-      after = [ "docker.service" ];
-      requires = [ "docker.service" ];
+      after = [ "docker-ci.service" ];
+      # The scratch disk starts empty: create it whenever the CI daemon starts.
+      bindsTo = [ "docker-ci.service" ];
+      wantedBy = [ "docker-ci.service" ];
+      environment.DOCKER_HOST = dockerHost;
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
@@ -183,4 +208,19 @@ in {
 
   # Jobs reach the cache proxy on the gateway; nothing else is opened.
   networking.firewall.interfaces.${network.bridge}.allowedTCPPorts = [ cacheProxyPort ];
+
+  # Internet access for the CI network. The CI daemon runs with
+  # --iptables=false, so the masquerading rule is ours, in its own chain.
+  # (Forwarding itself is allowed: the FORWARD policy is ACCEPT, and the apps'
+  # Docker only filters its own bridges.)
+  networking.firewall.extraCommands = ''
+    iptables -t nat -N ci-nat 2>/dev/null || true
+    iptables -t nat -F ci-nat
+    iptables -t nat -A ci-nat -s ${network.subnet} ! -o ${network.bridge} -j MASQUERADE
+    iptables -t nat -C POSTROUTING -j ci-nat 2>/dev/null \
+      || iptables -t nat -A POSTROUTING -j ci-nat
+  '';
+  networking.firewall.extraStopCommands = ''
+    iptables -t nat -D POSTROUTING -j ci-nat 2>/dev/null || true
+  '';
 }
