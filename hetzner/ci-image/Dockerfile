@@ -11,8 +11,10 @@ LABEL de.tktie.ci-image=true
 # vulkaninfo --summary should show an llvmpipe device.
 # zstd: actions/cache compresses with zstd when it is installed (multi-threaded,
 # much faster than its gzip fallback).
+# pkg-config, libasound2-dev: to build Rust audio crates (cpal, kira).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 vulkan-tools zstd \
+      pkg-config libasound2-dev \
  && rm -rf /var/lib/apt/lists/*
 
 # Rust via rustup, in root's home like a rustup install inside a job (jobs run
