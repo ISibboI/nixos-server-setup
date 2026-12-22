@@ -183,6 +183,15 @@ in {
     { device = "/dev/disk/by-label/swap"; options = [ "nofail" ]; }
   ];
 
+  # The DNS resolver's cache (100 MB) in RAM: on the busy hard disks, reading the
+  # cache file could stall for longer than kresd's 10 s watchdog, which then
+  # killed the resolver. noswap because swap is on the same disks.
+  fileSystems."/var/cache/knot-resolver" = {
+    device = "tmpfs";
+    fsType = "tmpfs";
+    options = [ "size=128M" "mode=0770" "noswap" "nosuid" "nodev" "noexec" ];
+  };
+
   networking.nameservers = [ "8.8.8.8" "1.1.1.1" ];
 
   # No root password.
