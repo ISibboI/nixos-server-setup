@@ -45,9 +45,11 @@ let
 
   # Default bridge of the CI daemon. Unused by jobs (they run in the "ci"
   # network, see forgejo-runner.nix), but dockerd needs one.
+  # Also used by `docker build` (ci-image), which needs internet access.
   defaultBridge = {
     name = "docker-ci0";
     address = "172.31.1.1/24";
+    subnet = "172.31.1.0/24";
   };
 
   tools = with pkgs; [ coreutils findutils util-linux kmod lvm2 e2fsprogs gnugrep ];
@@ -147,6 +149,19 @@ in {
       RandomizedDelaySec = "5m";
     };
   };
+
+  # Internet access for the default bridge (image builds). The CI daemon runs
+  # with --iptables=false, so the masquerading rule is ours, in its own chain.
+  networking.firewall.extraCommands = ''
+    iptables -t nat -N ci-default-nat 2>/dev/null || true
+    iptables -t nat -F ci-default-nat
+    iptables -t nat -A ci-default-nat -s ${defaultBridge.subnet} ! -o ${defaultBridge.name} -j MASQUERADE
+    iptables -t nat -C POSTROUTING -j ci-default-nat 2>/dev/null \
+      || iptables -t nat -A POSTROUTING -j ci-default-nat
+  '';
+  networking.firewall.extraStopCommands = ''
+    iptables -t nat -D POSTROUTING -j ci-default-nat 2>/dev/null || true
+  '';
 
   systemd.services.docker-ci = {
     description = "Docker daemon for CI jobs (storage on ${mountPoint})";
