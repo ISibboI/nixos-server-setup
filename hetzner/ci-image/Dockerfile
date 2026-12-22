@@ -14,11 +14,16 @@ LABEL de.tktie.ci-image=true
 # pkg-config, libclang-dev and the ALSA, PipeWire, JACK and D-Bus headers: to
 # build Rust audio crates (cpal, kira). The sound servers are for tests, which
 # start them themselves and play into a virtual device.
+# xvfb (virtual screen, use xvfb-run) and xdotool (key presses, mouse clicks):
+# for tests that run a game in a window. The X11 libraries are the ones winit
+# loads at run time.
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 vulkan-tools zstd \
       pkg-config libclang-dev \
       libasound2-dev libpipewire-0.3-dev libjack-jackd2-dev libdbus-1-dev \
       pipewire pipewire-pulse wireplumber jackd2 \
+      xvfb xauth xdotool \
+      libx11-xcb1 libxcursor1 libxi6 libxrandr2 libxkbcommon0 libxkbcommon-x11-0 \
  && rm -rf /var/lib/apt/lists/*
 
 # Rust via rustup, in root's home like a rustup install inside a job (jobs run
