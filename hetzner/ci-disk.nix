@@ -10,14 +10,15 @@
 # - A sync only has to reach the RAM cache, so fsync-heavy CI work (dpkg, git,
 #   Docker's own bookkeeping) no longer waits for the HDDs.
 # - Blocks go to the file on disk when the cache is over 90 % full (oldest
-#   first, down to 80 %), and after 48 hours at the latest.
+#   first, down to 80 %), and after 24 hours at the latest (the kernel's
+#   maximum for this setting).
 # - Deleted files are discarded: their blocks leave the cache without being
 #   written, and the sparse file shrinks again (the file is NOCOW, so btrfs
 #   punches real holes).
 # - Reads of blocks that are no longer cached come from the file, through the
 #   kernel's normal page cache.
 # - ci-disk-reclaim (hourly) gives the RAM disk's memory back once the cache
-#   holds nothing anymore, e.g. 48 hours after the last CI job.
+#   holds nothing anymore, e.g. 24 hours after the last CI job.
 # - Scratch only: a sync is not durable here. The disk is recreated empty at
 #   every boot and deleted at shutdown; CI rebuilds its image and caches.
 #
@@ -32,7 +33,8 @@
 let
   ramGiB = 10;
   diskGiB = 100;
-  maxAgeHours = 48;
+  # The kernel's maximum for dm-writecache's max_age is 24 hours.
+  maxAgeHours = 24;
 
   stateDir = "/var/lib/ci-disk";
   backingFile = "${stateDir}/backing.img";
@@ -48,7 +50,7 @@ let
     address = "172.31.1.1/24";
   };
 
-  tools = with pkgs; [ coreutils util-linux kmod lvm2 e2fsprogs gnugrep ];
+  tools = with pkgs; [ coreutils findutils util-linux kmod lvm2 e2fsprogs gnugrep ];
 
   # writecache <s = block device mode> <origin> <cache> <block size> <#args> <args>
   writecacheTable = loop: lib.concatStringsSep " " [
