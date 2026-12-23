@@ -1,0 +1,9 @@
+#!/bin/sh
+# This Sway refuses to run as root, but jobs are root. Run it as nobody then,
+# with the right to write into root's folders (its sockets in XDG_RUNTIME_DIR).
+if [ "$(id -u)" = 0 ]; then
+  exec setpriv --reuid=65534 --regid=65534 --clear-groups \
+    --inh-caps=-all,+dac_override --ambient-caps=-all,+dac_override \
+    /usr/bin/sway "$@"
+fi
+exec /usr/bin/sway "$@"
