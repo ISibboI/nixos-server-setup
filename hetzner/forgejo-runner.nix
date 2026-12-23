@@ -108,7 +108,9 @@ in {
         # The job image only exists locally; never try to pull it.
         force_pull = false;
         # Swap counts against --memory-swap, so 8g/8g means no swap on top.
-        options = "--cpus=3 --memory=8g --memory-swap=8g --cgroup-parent=ci.slice";
+        # The tests keep files in /dev/shm, and JACK alone fills most of the
+        # default 64 MB. Only a limit: it takes RAM for what is stored in it.
+        options = "--cpus=3 --memory=8g --memory-swap=8g --shm-size=512m --cgroup-parent=ci.slice";
       };
       cache = {
         enabled = true;
