@@ -39,10 +39,12 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
 
 # A Wayland session without a screen, for tests that run a game in a window:
 #   WLR_BACKENDS=headless WLR_RENDERER=pixman sway -c <config>
-# with XDG_RUNTIME_DIR set. swaymsg moves the mouse and clicks, wtype presses
-# keys, grim takes pictures. ./sway is a wrapper, because jobs run as root.
+# with XDG_RUNTIME_DIR set. grim takes pictures, wtype presses keys (start with
+# a pause, `wtype -s 300 -k Down`, so programs notice the new keyboard), and
+# ./wl-mouse is a mouse; without it, programs ignore swaymsg's mouse commands.
+# ./sway is a wrapper, because jobs run as root.
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       sway grim wtype wayland-utils \
  && rm -rf /var/lib/apt/lists/*
-COPY --chmod=755 sway /usr/local/bin/sway
+COPY --chmod=755 sway wl-mouse /usr/local/bin/

@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""A mouse for a Wayland session without a screen (headless Sway).
+
+Such a session has no mouse, so programs in it ignore `swaymsg seat … cursor`.
+This one stays connected until stdin ends:
+
+    wl-mouse WIDTHxHEIGHT      the size of the screen; prints "ready"
+
+Commands, one per line on stdin; each is answered with "ok" once the
+compositor has handled it:
+
+    to X Y                     move to this place
+    move DX DY                 move by this much (also as relative motion,
+                               which games with a locked pointer use)
+    press|release|click [left|right|middle]
+    scroll STEPS               positive is down
+    sleep SECONDS
+"""
+import os, socket, struct, sys, time
+
+BUTTONS = {"left": 0x110, "right": 0x111, "middle": 0x112}
+# Object numbers must be used without gaps; 3 is the first sync.
+DISPLAY, REGISTRY, MANAGER, POINTER = 1, 2, 4, 5
+
+path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), os.environ.get("WAYLAND_DISPLAY", "wayland-0"))
+if len(sys.argv) != 2 or "x" not in sys.argv[1]:
+    sys.exit(__doc__)
+width, height = map(int, sys.argv[1].split("x"))
+sock = socket.socket(socket.AF_UNIX)
+sock.connect(path)
+buffer = b""
+next_id = 3
+
+
+def send(target, opcode, *arguments):
+    """Integers are sent as 32 bits, floats as 24.8 fixed point."""
+    data = b""
+    for a in arguments:
+        if isinstance(a, str):
+            text = a.encode() + b"\0"
+            data += struct.pack("=I", len(text)) + text + b"\0" * (-len(text) % 4)
+        elif isinstance(a, float):
+            data += struct.pack("=i", round(a * 256))
+        else:
+            data += struct.pack("=I", a)
+    sock.sendall(struct.pack("=II", target, (len(data) + 8) << 16 | opcode) + data)
+
+
+def sync(on_global=None):
+    """Waits until the compositor has handled everything sent so far."""
+    global buffer, next_id
+    callback = next_id
+    next_id += 1
+    send(DISPLAY, 0, callback)
+    while True:
+        while len(buffer) >= 8:
+            target, word = struct.unpack_from("=II", buffer)
+            size, opcode = word >> 16, word & 0xFFFF
+            if len(buffer) < size:
+                break
+            body, buffer = buffer[8:size], buffer[size:]
+            if target == callback:
+                return
+            if target == DISPLAY and opcode == 0:
+                sys.exit(f"wl-mouse: error from the compositor: {body[12:].decode(errors='replace')}")
+            if target == REGISTRY and opcode == 0 and on_global:
+                name, length = struct.unpack_from("=II", body)
+                on_global(name, body[8 : 8 + length - 1].decode())
+        data = sock.recv(65536)
+        if not data:
+            sys.exit("wl-mouse: the compositor has ended")
+        buffer += data
+
+
+def now():
+    return int(time.monotonic() * 1000) & 0xFFFFFFFF
+
+
+def event(opcode, *arguments):
+    send(POINTER, opcode, now(), *arguments)
+    send(POINTER, 4)  # frame
+
+
+def run(command, *arguments):
+    if command == "to":
+        x, y = map(int, arguments)
+        event(1, x, y, width, height)
+    elif command == "move":
+        x, y = map(float, arguments)
+        event(0, x, y)
+    elif command in ("press", "release", "click"):
+        button = BUTTONS[arguments[0] if arguments else "left"]
+        if command != "release":
+            event(2, button, 1)
+        if command == "click":
+            time.sleep(0.05)
+        if command != "press":
+            event(2, button, 0)
+    elif command == "scroll":
+        steps = int(arguments[0])
+        send(POINTER, 5, 0)  # from a wheel
+        send(POINTER, 7, now(), 0, steps * 15.0, steps & 0xFFFFFFFF)
+        send(POINTER, 4)
+    elif command == "sleep":
+        time.sleep(float(arguments[0]))
+    else:
+        raise ValueError("unknown command")
+
+
+found = {}
+send(DISPLAY, 1, REGISTRY)
+sync(lambda name, interface: found.setdefault(interface, name))
+interface = "zwlr_virtual_pointer_manager_v1"
+if interface not in found:
+    sys.exit(f"wl-mouse: the compositor has no {interface}")
+send(REGISTRY, 0, found[interface], interface, 1, MANAGER)
+send(MANAGER, 0, 0, POINTER)
+next_id = POINTER + 1
+sync()
+print("ready", flush=True)
+for line in sys.stdin:
+    words = line.split()
+    if not words:
+        continue
+    try:
+        run(*words)
+    except (ValueError, KeyError, IndexError, TypeError) as error:
+        sys.exit(f"wl-mouse: {line.strip()!r}: {error}")
+    sync()
+    print("ok", flush=True)
