@@ -14,7 +14,10 @@
 #   daemon manages no firewall rules; the NAT rule for the CI network is here.
 # - All jobs run in one local image, tktie-ci, built from ci-image/Dockerfile:
 #   node:22-bookworm plus what our jobs need. It is rebuilt when the
-#   Dockerfile changes (on switch) and weekly with a fresh base image.
+#   Dockerfile changes (on switch) and weekly with a fresh base image. Every
+#   build is pushed to Forgejo's container registry first and used here only
+#   once that worked, so the desktop's runner (ci-gate.nix), which pulls it
+#   from there, always has the same image.
 #
 # Registration uses a shared secret, no clicking in the web UI:
 # forgejo-runner-secret.service generates it once, registers it with Forgejo
@@ -44,12 +47,31 @@ let
   cacheProxyPort = 4011;
 
   ciImage = "tktie-ci:latest";
-  # Builds the job image from the Dockerfile (pulling the newest base image)
-  # and removes the versions it replaced.
+  registry = "forgejo.${config.networking.domain}";
+  registryUser = "sibbo";
+  registryImage = "${registry}/${registryUser}/${ciImage}";
+  # Builds the job image from the Dockerfile (pulling the newest base image),
+  # pushes it to the registry and removes the versions it replaced. If the push
+  # fails, both runners stay on the old image; a server that has none yet (the
+  # scratch disk starts empty) uses the new one anyway.
   buildCiImage = pkgs.writeShellScript "build-ci-image" ''
     set -euo pipefail
-    ${docker} build --pull -t ${ciImage} ${./ci-image}
+    ${docker} build --pull -t ${registryImage} ${./ci-image}
+
+    DOCKER_CONFIG=$(${pkgs.coreutils}/bin/mktemp -d)
+    export DOCKER_CONFIG
+    trap '${pkgs.coreutils}/bin/rm -rf "$DOCKER_CONFIG"' EXIT
+    pushed=0
+    if ${docker} login -u ${registryUser} --password-stdin ${registry} \
+         < "$CREDENTIALS_DIRECTORY/registry-token" >/dev/null 2>&1 \
+       && ${docker} push -q ${registryImage}; then
+      pushed=1
+    fi
+    if [ $pushed = 1 ] || ! ${docker} image inspect ${ciImage} >/dev/null 2>&1; then
+      ${docker} tag ${registryImage} ${ciImage}
+    fi
     ${docker} image prune -f --filter label=de.tktie.ci-image=true
+    if [ $pushed = 0 ]; then echo "could not push the image to ${registry}" >&2; exit 1; fi
   '';
   buildServiceConfig = {
     Type = "oneshot";
@@ -57,6 +79,7 @@ let
     Nice = 10;
     IOSchedulingClass = "idle";
     Environment = "DOCKER_HOST=${dockerHost}";
+    LoadCredential = "registry-token:${secretDir}/registry-token";
   };
 in {
   services.forgejo-runner.instances.tktie = {
@@ -144,13 +167,37 @@ in {
       };
     };
 
+    # Access token for pushing the job image, created once and only readable by
+    # root. It can write packages, nothing else.
+    ci-registry-token = {
+      description = "Token for pushing the CI image to Forgejo's registry";
+      after = [ "forgejo-runner-secret.service" ];
+      requires = [ "forgejo-runner-secret.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        UMask = "0077";
+      };
+      script = ''
+        set -euo pipefail
+        if [ ! -s ${secretDir}/registry-token ]; then
+          ${pkgs.util-linux}/bin/runuser -u ${forgejo.user} -- \
+            ${lib.getExe forgejo.package} --work-path ${forgejo.stateDir} \
+            admin user generate-access-token --username ${registryUser} \
+            --token-name "ci-image-push-$(${pkgs.coreutils}/bin/date +%s)" \
+            --scopes write:package --raw > ${secretDir}/registry-token.new
+          mv ${secretDir}/registry-token.new ${secretDir}/registry-token
+        fi
+      '';
+    };
+
     # Builds the job image at boot and again whenever the Dockerfile changes.
     ci-image = {
       description = "Build the Forgejo Actions job image";
-      after = [ "docker-ci.service" "network-online.target" ];
+      after = [ "docker-ci.service" "network-online.target" "ci-registry-token.service" "nginx.service" ];
       # The scratch disk starts empty: build again whenever the CI daemon starts.
       bindsTo = [ "docker-ci.service" ];
-      wants = [ "network-online.target" ];
+      wants = [ "network-online.target" "ci-registry-token.service" ];
       wantedBy = [ "docker-ci.service" ];
       restartTriggers = [ ./ci-image ];
       serviceConfig = buildServiceConfig // { RemainAfterExit = true; };
@@ -160,9 +207,9 @@ in {
     # because the timer can't re-run ci-image while it stays active.
     ci-image-update = {
       description = "Weekly rebuild of the Forgejo Actions job image";
-      after = [ "docker-ci.service" "network-online.target" ];
+      after = [ "docker-ci.service" "network-online.target" "ci-registry-token.service" ];
       requisite = [ "docker-ci.service" ];
-      wants = [ "network-online.target" ];
+      wants = [ "network-online.target" "ci-registry-token.service" ];
       serviceConfig = buildServiceConfig;
     };
 

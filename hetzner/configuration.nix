@@ -26,6 +26,8 @@ in {
       ./forgejo-runner.nix
       # Its scratch disk and Docker daemon.
       ./ci-disk.nix
+      # Second runner on the desktop: desktop first, server helps.
+      ./ci-gate.nix
       # Mailserver.
       (builtins.fetchTarball {
         # Pick a release version you are interested in and set its hash, e.g.
