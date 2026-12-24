@@ -30,7 +30,7 @@ RUN apt-get update \
 # as root with HOME=/root). The preinstalled toolchain saves jobs from
 # downloading or restoring it; a project that pins another version in
 # rust-toolchain.toml still gets it installed by rustup on first use.
-ARG RUST_TOOLCHAIN=1.100.1
+ARG RUST_TOOLCHAIN=1.101.0
 ENV PATH=/root/.cargo/bin:$PATH
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
     | sh -s -- -y --no-modify-path --profile minimal \
