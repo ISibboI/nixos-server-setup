@@ -360,7 +360,18 @@ in {
       "${secrets.cookieDomain}" = proxy 8030;
 
       # Navidrome
-      "navidrome.${config.networking.domain}" = proxy 4533;
+      # nginx fetches each track from Navidrome as fast as it can and buffers
+      # what the player hasn't taken yet. Keep that buffer in RAM (/run) instead
+      # of on the hard disks, so that a busy disk doesn't interrupt playback.
+      "navidrome.${config.networking.domain}" = base {
+        "/" = {
+          proxyPass = "http://127.0.0.1:4533";
+          extraConfig = ''
+            proxy_temp_path /run/nginx/navidrome-temp;
+            proxy_max_temp_file_size 512m;
+          '';
+        };
+      };
 
       # Reitti
       "reitti.${config.networking.domain}" = {
@@ -632,6 +643,21 @@ in {
     enable = true;
     environmentFile = "/etc/nixos/navidrome.env";
     settings.MusicFolder = "/syncthing_shared/Music";
+  };
+
+  # Keep music playing while the server is under load. The disks use the
+  # mq-deadline scheduler, which ignores IOWeight but serves the realtime I/O
+  # class first. No swap, because swap is on the same busy disks.
+  systemd.services.navidrome.serviceConfig = {
+    CPUWeight = 1000;
+    IOSchedulingClass = "realtime";
+    IOSchedulingPriority = 4;
+    MemorySwapMax = 0;
+  };
+  # All streams pass through nginx, which also holds their buffers.
+  systemd.services.nginx.serviceConfig = {
+    CPUWeight = 1000;
+    MemorySwapMax = 0;
   };
 
   # Jellyfin
