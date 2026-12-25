@@ -654,11 +654,10 @@ in {
     IOSchedulingPriority = 4;
     MemorySwapMax = 0;
   };
-  # All streams pass through nginx, which also holds their buffers.
-  systemd.services.nginx.serviceConfig = {
-    CPUWeight = 1000;
-    MemorySwapMax = 0;
-  };
+  # All streams pass through nginx, which also holds their buffers. No higher
+  # CPUWeight here: nginx is open to the internet, so a flood of requests could
+  # then take CPU time from all other services.
+  systemd.services.nginx.serviceConfig.MemorySwapMax = 0;
 
   # Jellyfin
   services.jellyfin = {
